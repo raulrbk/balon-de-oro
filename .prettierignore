@@ -1,0 +1,8 @@
+dist
+package-lock.json
+playwright-report
+test-results
+.vscode
+supabase
+# Las tablas de los documentos se mantienen a mano
+*.md

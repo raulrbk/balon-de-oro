@@ -1,6 +1,6 @@
 # Plan de implementación: platform
 
-Estado: **propuesto** (2026-12-23)
+Estado: **aprobado** (2026-12-23)
 Spec de origen: [spec/SPEC-platform.md](../spec/SPEC-platform.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -50,16 +50,16 @@ T7 + T5 ─ T8 README y .env.example ─ T9 Push y PR ─ T10 Vercel
 ## Lista de tareas
 
 ### Fase 1: Base
-- [ ] T1: Actualizar Node y preparar la rama
-- [ ] T2: App mínima con Vite, React y TypeScript
-- [ ] T3: Vitest y pantalla de bienvenida con Tailwind
+- [x] T1: Actualizar Node y preparar la rama
+- [x] T2: App mínima con Vite, React y TypeScript
+- [x] T3: Vitest y pantalla de bienvenida con Tailwind
 
 **Control A:** la app se ve en el navegador, y los tests y el build pasan.
 
 ### Fase 2: Calidad y base de datos
-- [ ] T4: ESLint, Prettier y comando `check`
-- [ ] T5: Supabase en local
-- [ ] T6: Playwright en viewport móvil
+- [x] T4: ESLint, Prettier y comando `check`
+- [x] T5: Supabase en local
+- [x] T6: Playwright en viewport móvil
 
 **Control B:** `npm ci`, `check` y E2E pasan en un clon limpio, y Studio abre.
 

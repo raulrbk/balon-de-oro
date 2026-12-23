@@ -1,0 +1,1 @@
+-- Datos de prueba para la base de datos local. Nunca datos reales.

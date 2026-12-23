@@ -6,74 +6,74 @@ Cada tarea termina con un commit en `feat/platform` y una explicación de qué s
 
 ## Fase 1: Base
 
-### [ ] T1: Actualizar Node y preparar la rama (S)
+### [x] T1: Actualizar Node y preparar la rama (S)
 Instalar Node 24, crear la rama y guardar en git los specs y el borrado del proyecto anterior.
 
 - **Aceptación:**
-  - [ ] `node --version` da 24.x y `.nvmrc` fija esa versión.
-  - [ ] Existe la rama `feat/platform` con los documentos y el borrado en commits separados.
-  - [ ] El spec refleja las versiones aprobadas en el plan.
+  - [x] `node --version` da 24.x y `.nvmrc` fija esa versión.
+  - [x] Existe la rama `feat/platform` con los documentos y el borrado en commits separados.
+  - [x] El spec refleja las versiones aprobadas en el plan.
 - **Verificar:** `node --version`, `git log --oneline` y `git status`.
 - **Depende de:** nada
 - **Archivos:** `.nvmrc`, `.gitattributes`, `spec/SPEC-platform.md`
 
-### [ ] T2: App mínima con Vite, React y TypeScript (M)
+### [x] T2: App mínima con Vite, React y TypeScript (M)
 Crear a mano la configuración mínima, sin plantilla, para que cada archivo tenga una explicación.
 
 - **Aceptación:**
-  - [ ] `npm run dev` sirve la app en `localhost:5173`.
-  - [ ] TypeScript está en modo `strict`, y `typecheck` falla con un error de tipos provocado.
-  - [ ] `npm run build` genera `dist/`.
+  - [x] `npm run dev` sirve la app en `localhost:5173`.
+  - [x] TypeScript está en modo `strict`, y `typecheck` falla con un error de tipos provocado.
+  - [x] `npm run build` genera `dist/`.
 - **Verificar:** `npm run typecheck`, `npm run build` y abrir la app en el navegador.
 - **Depende de:** T1
 - **Archivos:** `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.tsx`, `src/app/App.tsx`
 
-### [ ] T3: Vitest y pantalla de bienvenida con Tailwind (M)
+### [x] T3: Vitest y pantalla de bienvenida con Tailwind (M)
 Primer ciclo de TDD: escribir el test, verlo fallar y hacer la pantalla.
 
 - **Aceptación:**
-  - [ ] El test busca el título "Balón de Oro" por su rol y falla antes de crear la pantalla.
-  - [ ] La pantalla se ve bien a 375 px de ancho y usa el token `--color-gold`.
+  - [x] El test busca el título "Balón de Oro" por su rol y falla antes de crear la pantalla.
+  - [x] La pantalla se ve bien a 375 px de ancho y usa el token `--color-gold`.
 - **Verificar:** `npm test` y captura en el navegador a tamaño móvil.
 - **Depende de:** T2
 - **Archivos:** `src/app/App.test.tsx`, `src/app/App.tsx`, `src/test/setup.ts`, `src/index.css`, `vite.config.ts`
 
 ### Control A
-- [ ] `npm test`, `npm run typecheck` y `npm run build` pasan.
-- [ ] La pantalla de bienvenida se ve en el navegador sin errores de consola.
+- [x] `npm test`, `npm run typecheck` y `npm run build` pasan.
+- [x] La pantalla de bienvenida se ve en el navegador sin errores de consola.
 
 ## Fase 2: Calidad y base de datos
 
-### [ ] T4: ESLint, Prettier y comando `check` (M)
+### [x] T4: ESLint, Prettier y comando `check` (M)
 - **Aceptación:**
-  - [ ] `npm run lint` falla con un `any` y con un hook mal usado, y pasa al quitarlos.
-  - [ ] `npm run format:check` pasa en Windows con archivos LF.
-  - [ ] `npm run check` encadena lint, formato, tipos, tests y build.
+  - [x] `npm run lint` falla con un `any` y con un hook mal usado, y pasa al quitarlos.
+  - [x] `npm run format:check` pasa en Windows con archivos LF.
+  - [x] `npm run check` encadena lint, formato, tipos, tests y build.
 - **Verificar:** provocar los dos errores de lint, deshacerlos y ejecutar `npm run check`.
 - **Depende de:** T3
 - **Archivos:** `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `package.json`
 
-### [ ] T5: Supabase en local (M)
+### [x] T5: Supabase en local (M)
 Sin `supabase link`: no hay conexión con el proyecto real.
 
 - **Aceptación:**
-  - [ ] `npm run db:start` arranca y Studio abre en `localhost:54323`.
-  - [ ] `npm run db:reset` termina sin errores.
-  - [ ] `npm run db:test` ejecuta y pasa un test pgTAP trivial.
+  - [x] `npm run db:start` arranca y Studio abre en `localhost:54323`.
+  - [x] `npm run db:reset` termina sin errores.
+  - [x] `npm run db:test` ejecuta y pasa un test pgTAP trivial.
 - **Verificar:** los tres comandos, abrir Studio y parar con `npm run db:stop`.
 - **Depende de:** T2 y Docker Desktop arrancado
-- **Archivos:** `supabase/config.toml`, `supabase/seed.sql`, `supabase/tests/smoke.test.sql`, `package.json`
+- **Archivos:** `supabase/config.jsonc`, `supabase/seed.sql`, `supabase/tests/smoke.test.sql`, `package.json`
 
-### [ ] T6: Playwright en viewport móvil (S)
+### [x] T6: Playwright en viewport móvil (S)
 - **Aceptación:**
-  - [ ] `npm run test:e2e` levanta la preview solo y comprueba el título en un viewport de móvil.
-  - [ ] El test falla si hay errores en la consola del navegador (comprobado provocando uno).
+  - [x] `npm run test:e2e` levanta la preview solo y comprueba el título en un viewport de móvil.
+  - [x] El test falla si hay errores en la consola del navegador (comprobado provocando uno).
 - **Verificar:** `npm run test:e2e`.
 - **Depende de:** T4
 - **Archivos:** `playwright.config.ts`, `e2e/home.spec.ts`, `.gitignore`, `package.json`
 
 ### Control B
-- [ ] En un clon limpio, `npm ci`, `npm run check` y `npm run test:e2e` pasan.
+- [x] En un clon limpio, `npm ci`, `npm run check` y `npm run test:e2e` pasan.
 - [ ] Revisión contigo antes de publicar nada.
 
 ## Fase 3: Publicación

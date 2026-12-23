@@ -67,7 +67,7 @@ public/                    → Estáticos (favicon; los iconos PWA llegan en `pw
 spec/                      → Mapa de módulos y specs por módulo
 tasks/                     → plan.md y todo.md de cada módulo
 supabase/
-  config.toml              → Configuración del Supabase local
+  config.jsonc             → Configuración del Supabase local
   migrations/              → Migraciones SQL (vacía en este módulo)
   tests/                   → Tests pgTAP (*.test.sql)
   seed.sql                 → Datos de prueba locales (nunca datos reales)

@@ -74,23 +74,23 @@ Sin `supabase link`: no hay conexión con el proyecto real.
 
 ### Control B
 - [x] En un clon limpio, `npm ci`, `npm run check` y `npm run test:e2e` pasan.
-- [ ] Revisión contigo antes de publicar nada.
+- [x] Revisión contigo antes de publicar nada.
 
 ## Fase 3: Publicación
 
-### [ ] T7: Workflow de CI (S)
+### [x] T7: Workflow de CI (S)
 - **Aceptación:**
-  - [ ] Se ejecuta en cada PR y en cada push a `main`, con la versión de Node de `.nvmrc`.
-  - [ ] Tiene dos jobs en paralelo: `check` y `e2e`.
-  - [ ] El token del workflow solo tiene permiso de lectura.
+  - [x] Se ejecuta en cada PR y en cada push a `main`, con la versión de Node de `.nvmrc`.
+  - [x] Tiene dos jobs en paralelo: `check` y `e2e`.
+  - [x] El token del workflow solo tiene permiso de lectura.
 - **Verificar:** revisar el YAML. La ejecución real se comprueba en T9.
 - **Depende de:** T6
 - **Archivos:** `.github/workflows/ci.yml`
 
-### [ ] T8: README y `.env.example` (S)
+### [x] T8: README y `.env.example` (S)
 - **Aceptación:**
-  - [ ] El README explica qué es, los requisitos y los comandos, sin restos del proyecto anterior.
-  - [ ] `.env.example` tiene solo valores de ejemplo y `git check-ignore .env` confirma que `.env` se ignora.
+  - [x] El README explica qué es, los requisitos y los comandos, sin restos del proyecto anterior.
+  - [x] `.env.example` tiene solo valores de ejemplo y `git check-ignore .env` confirma que `.env` se ignora.
 - **Verificar:** seguir el README paso a paso en un clon limpio.
 - **Depende de:** T5 y T7
 - **Archivos:** `README.md`, `.env.example`

@@ -64,8 +64,8 @@ T7 + T5 ─ T8 README y .env.example ─ T9 Push y PR ─ T10 Vercel
 **Control B:** `npm ci`, `check` y E2E pasan en un clon limpio, y Studio abre.
 
 ### Fase 3: Publicación
-- [ ] T7: Workflow de CI
-- [ ] T8: README y `.env.example`
+- [x] T7: Workflow de CI
+- [x] T8: README y `.env.example`
 - [ ] T9: Push y PR (**pide permiso**)
 - [ ] T10: Vercel (**pide permiso** y tu login)
 

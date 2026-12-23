@@ -45,5 +45,6 @@ La primera ejecución de `npm run db:start` descarga varios GB de imágenes de D
 
 - [Mapa de módulos](spec/capability-map.md): qué se construye, en qué orden y con qué límites
 - [Modelo de datos](spec/data-model.md): tablas, porqué de cada decisión y limitaciones
+- [Guía de estilo](spec/design.md): colores, tipografía, cartas y pantallas aprobadas
 - [Spec de `platform`](spec/SPEC-platform.md)
 - [Plan](tasks/plan.md) y [tareas](tasks/todo.md) del módulo en curso

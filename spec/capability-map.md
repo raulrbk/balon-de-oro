@@ -22,7 +22,7 @@ Uso principal desde el móvil.
 | `player-profile` | Perfil y estadísticas por jugador | standings | V1 |
 | `pwa` | App instalable en el móvil (manifest, iconos, service worker) | platform | V1 |
 | `player-cards` | Cartas estilo FIFA generadas a partir de stats | player-profile | V2 |
-| `wrapped` | Resumen anual para la gala | standings, mvp-voting | V2 |
+| `wrapped` | Resumen anual para la gala, en estilo "Gala" (ver [design.md](design.md)) | standings, mvp-voting | V2 |
 
 Orden de construcción:
 `platform → identity → groups → roster, seasons → matches → mvp-voting → standings → player-profile → pwa`

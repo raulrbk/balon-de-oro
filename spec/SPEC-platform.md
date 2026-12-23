@@ -20,14 +20,14 @@ Este módulo **no** contiene funcionalidad de producto: ni login, ni tablas, ni 
 
 | Pieza | Herramienta | Versión |
 |---|---|---|
-| Runtime | Node.js LTS | 22.x (Vite 7 exige ≥ 20.19; hoy hay 20.18 → hay que actualizar) |
+| Runtime | Node.js LTS | 24.x (fijado en `.nvmrc`) |
 | UI | React + React DOM | 19.x |
-| Lenguaje | TypeScript, modo `strict` | 5.9.x |
-| Build/dev | Vite + `@vitejs/plugin-react` | 7.x |
+| Lenguaje | TypeScript, modo `strict` | 6.0.x (`typescript-eslint` aún no admite la 7) |
+| Build/dev | Vite + `@vitejs/plugin-react` | 8.x |
 | Estilos | Tailwind CSS + `@tailwindcss/vite` | 4.x |
-| Lint | ESLint (flat config) + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` | 9.x |
+| Lint | ESLint (flat config) + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` | 10.x |
 | Formato | Prettier + `eslint-config-prettier` | 3.x |
-| Tests unitarios | Vitest + jsdom + Testing Library (`react`, `jest-dom`, `user-event`) | 3.x |
+| Tests unitarios | Vitest + jsdom + Testing Library (`react`, `jest-dom`, `user-event`) | 5.x |
 | Tests E2E | Playwright (Chromium, viewport móvil) | 1.x |
 | Base de datos | Supabase CLI (dependencia de desarrollo de npm) + Docker Desktop | última |
 | CI | GitHub Actions | — |
@@ -43,7 +43,7 @@ Instalar:        npm ci
 Dev:             npm run dev              # vite, http://localhost:5173
 Build:           npm run build            # tsc -b && vite build
 Preview:         npm run preview          # sirve dist/ en :4173
-Typecheck:       npm run typecheck        # tsc -b --noEmit
+Typecheck:       npm run typecheck        # tsc -b (los tsconfig llevan noEmit)
 Lint:            npm run lint             # eslint .
 Lint (arreglar): npm run lint -- --fix
 Formato:         npm run format           # prettier --write .
@@ -130,7 +130,7 @@ En este módulo:
 Hereda los límites globales de [capability-map.md](capability-map.md). Propios de este módulo:
 
 - **Preguntar antes:**
-  - Actualizar Node a 22 LTS.
+  - Actualizar Node a 24 LTS.
   - Instalar la lista de dependencias de arriba, que se aprueba con este spec.
   - Crear el workflow de CI.
   - Conectar o desplegar en Vercel.
@@ -140,7 +140,7 @@ Hereda los límites globales de [capability-map.md](capability-map.md). Propios 
 
 ## Success Criteria
 
-- [ ] `node --version` ≥ 22.
+- [ ] `node --version` da 24.x.
 - [ ] `npm ci && npm run check` termina sin errores en un clon limpio.
 - [ ] `npm run dev` muestra "Balón de Oro" en `localhost:5173`, con Tailwind aplicado.
 - [ ] `npm test` ejecuta y pasa al menos 1 test unitario.
@@ -152,7 +152,7 @@ Hereda los límites globales de [capability-map.md](capability-map.md). Propios 
 - [ ] El workflow de CI se ejecuta en un push o PR a GitHub y queda en verde.
 - [ ] `.env.example` documenta `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con valores
       de ejemplo. `.env` sigue ignorado por git.
-- [ ] El README se reescribe: qué es, requisitos (Node 22, Docker) y comandos.
+- [ ] El README se reescribe: qué es, requisitos (Node 24, Docker) y comandos.
 - [ ] Hay un deploy de Vercel con la pantalla de bienvenida, previa aprobación.
 
 ## Out of Scope (Deferred)
@@ -165,7 +165,8 @@ Hereda los límites globales de [capability-map.md](capability-map.md). Propios 
 
 ## Decisiones (antes preguntas abiertas)
 
-1. **Node 22 LTS:** lo actualiza Claude con `winget install OpenJS.NodeJS.LTS`.
+1. **Node 24 LTS** (al planificar se cambió la 22, que pierde soporte en abril de 2027). Lo instala Claude con
+   `winget install -e --id OpenJS.NodeJS.24`.
 2. **Vercel no está conectado.** Lo conecta Claude con la CLI de Vercel (`npx vercel`). El
    login en Vercel lo hace el autor en el navegador, porque Claude no introduce credenciales.
    El primer deploy sigue necesitando aprobación.

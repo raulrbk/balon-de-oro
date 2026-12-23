@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+/* Tokens provisionales: la fase de diseño, antes de `identity`, fijará los definitivos */
+@theme {
+  --color-pitch: #14120b;
+  --color-gold: #d4af37;
+  --color-muted: #b3ab95;
+}
+
+body {
+  @apply bg-pitch text-white antialiased;
+}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Bibs from './Bibs'
 import CodeStep from './CodeStep'
 import EmailStep from './EmailStep'
+import GoogleButton from './GoogleButton'
 import { clearPendingCode, readPendingCode, savePendingCode } from './pendingCode'
 
 export default function SignInPage() {
@@ -31,7 +32,13 @@ export default function SignInPage() {
         {pending ? (
           <CodeStep pending={pending} onSent={handleSent} onChangeEmail={handleChangeEmail} />
         ) : (
-          <EmailStep initialEmail={email} onSent={handleSent} />
+          <>
+            <GoogleButton />
+            <p className="flex items-center gap-3 before:h-px before:flex-1 before:bg-white after:h-px after:flex-1 after:bg-white">
+              o con un código
+            </p>
+            <EmailStep initialEmail={email} onSent={handleSent} />
+          </>
         )}
       </div>
     </main>

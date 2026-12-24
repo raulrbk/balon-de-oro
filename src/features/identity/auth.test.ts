@@ -14,6 +14,7 @@ function fakeClient() {
       emit = listener
     }),
     signOut: vi.fn(() => Promise.resolve({ error: null })),
+    signInWithOAuth: vi.fn(() => Promise.resolve({ error: null })),
   }
   return {
     client: { auth } as unknown as SupabaseClient,
@@ -55,6 +56,52 @@ test('al volver de Google espera a que se canjee el código', () => {
 
   emit('INITIAL_SESSION', { user: { email: 'dani@example.com' } })
   expect(auth.getState()).toEqual({ status: 'signedIn', email: 'dani@example.com' })
+})
+
+test('si no se puede canjear el código de Google, lo dice y limpia la dirección', () => {
+  history.replaceState(null, '', '/entrar?code=abc')
+  const { client, emit } = fakeClient()
+  const auth = createAuth(client)
+  emit('INITIAL_SESSION', null)
+
+  expect(auth.getState()).toEqual({ status: 'signedOut', problem: 'googleFailed' })
+  expect(location.pathname + location.search).toBe('/entrar')
+})
+
+test.each([
+  ['access_denied', 'googleCancelled'],
+  ['server_error', 'googleFailed'],
+])('si Google vuelve con el error %s, lo dice y limpia la dirección', (error, problem) => {
+  history.replaceState(null, '', `/entrar?error=${error}&error_description=x#error=${error}&sb=`)
+  const { client, emit } = fakeClient()
+  const auth = createAuth(client)
+  expect(location.href).toBe(`${location.origin}/entrar`)
+
+  // El aviso inicial de Supabase no debe borrar el mensaje
+  emit('INITIAL_SESSION', null)
+  expect(auth.getState()).toEqual({ status: 'signedOut', problem })
+})
+
+test('Google vuelve siempre a la pantalla de entrar y deja elegir cuenta', async () => {
+  const { client, auth: supabaseAuth } = fakeClient()
+  expect(await createAuth(client).signInWithGoogle()).toBeNull()
+
+  expect(supabaseAuth.signInWithOAuth).toHaveBeenCalledWith({
+    provider: 'google',
+    options: {
+      redirectTo: `${location.origin}/entrar`,
+      queryParams: { prompt: 'select_account' },
+    },
+  })
+})
+
+test('sin red no se va a Google, que enseñaría un error del navegador', async () => {
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  const { client, auth: supabaseAuth } = fakeClient()
+
+  expect(await createAuth(client).signInWithGoogle()).toBe('offline')
+  expect(supabaseAuth.signInWithOAuth).not.toHaveBeenCalled()
+  vi.restoreAllMocks()
 })
 
 test('avisa a quien escucha cuando cambia la sesión', () => {

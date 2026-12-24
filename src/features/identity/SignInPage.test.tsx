@@ -2,12 +2,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { fakeAuth } from '../../test/fakeAuth'
+import type { AuthState } from './auth'
 import type { AuthProblem } from './problems'
 import { AuthContext } from './session'
 import SignInPage from './SignInPage'
 
-function renderPage() {
-  const { auth } = fakeAuth({ status: 'signedOut' })
+function renderPage(state: AuthState = { status: 'signedOut' }) {
+  const { auth } = fakeAuth(state)
   const view = render(
     <AuthContext value={auth}>
       <SignInPage />
@@ -120,4 +121,24 @@ test('se puede cambiar el email', async () => {
   await userEvent.click(button('Cambiar email'))
 
   expect(emailField()).toHaveValue('dani@example.com')
+})
+
+test('el botón de Google empieza el acceso', async () => {
+  const { auth } = renderPage()
+  await userEvent.click(button('Entrar con Google'))
+  expect(auth.signInWithGoogle).toHaveBeenCalledOnce()
+})
+
+test('si no se puede ir a Google, dice por qué', async () => {
+  const { auth } = renderPage()
+  auth.signInWithGoogle.mockResolvedValueOnce('offline')
+  await userEvent.click(button('Entrar con Google'))
+  expect(screen.getByRole('alert')).toHaveTextContent('No hay conexión')
+})
+
+test('al cancelar en Google se explica y se ofrecen las dos formas de entrar', () => {
+  renderPage({ status: 'signedOut', problem: 'googleCancelled' })
+  expect(screen.getByRole('alert')).toHaveTextContent('No has terminado de entrar con Google')
+  expect(button('Entrar con Google')).toBeEnabled()
+  expect(emailField()).toBeVisible()
 })

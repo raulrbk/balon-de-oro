@@ -6,7 +6,7 @@ import { toProblem, type AuthProblem } from './problems'
 export type AuthState =
   | { status: 'loading' }
   | { status: 'signedIn'; email: string }
-  | { status: 'signedOut'; byUser?: true }
+  | { status: 'signedOut'; byUser?: true; problem?: AuthProblem }
 
 /** Todo lo que las pantallas pueden pedir sobre el acceso. No saben que detrás está Supabase */
 export interface AuthApi {
@@ -15,6 +15,8 @@ export interface AuthApi {
   /** Las acciones devuelven el problema, o `null` si ha ido bien */
   sendCode: (email: string) => Promise<AuthProblem | null>
   verifyCode: (email: string, code: string) => Promise<AuthProblem | null>
+  /** Si va bien, el navegador sale hacia Google */
+  signInWithGoogle: () => Promise<AuthProblem | null>
   signOut: () => Promise<void>
 }
 
@@ -28,9 +30,18 @@ function readStoredEmail(): string | undefined {
   }
 }
 
+/** Si se vuelve de Google con un error, lo traduce y lo quita de la dirección */
+function takeGoogleProblem(): AuthProblem | undefined {
+  const error = new URLSearchParams(location.search).get('error')
+  if (!error) return undefined
+  history.replaceState(history.state, '', location.pathname)
+  return error === 'access_denied' ? 'googleCancelled' : 'googleFailed'
+}
+
 export function createAuth(client: SupabaseClient): AuthApi {
   const listeners = new Set<() => void>()
   const returningFromGoogle = new URLSearchParams(location.search).has('code')
+  let problem = takeGoogleProblem()
   let signingOut = false
 
   // Se decide con lo guardado, sin esperar a la red: ni parpadea la pantalla de entrar ni hace
@@ -38,19 +49,28 @@ export function createAuth(client: SupabaseClient): AuthApi {
   const storedEmail = readStoredEmail()
   let state: AuthState = storedEmail
     ? { status: 'signedIn', email: storedEmail }
-    : { status: returningFromGoogle ? 'loading' : 'signedOut' }
+    : returningFromGoogle
+      ? { status: 'loading' }
+      : { status: 'signedOut', problem }
 
   const setState = (next: AuthState) => {
     state = next
     listeners.forEach((listener) => listener())
   }
 
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
     // Sin red, Supabase avisa de "sin sesión" si el token ha caducado, pero la conserva guardada.
     // Solo la borra al cerrar sesión o cuando el servidor la rechaza.
     const email = session?.user.email ?? readStoredEmail()
-    if (email) setState({ status: 'signedIn', email })
-    else setState(signingOut ? { status: 'signedOut', byUser: true } : { status: 'signedOut' })
+    if (email) {
+      problem = undefined
+      return setState({ status: 'signedIn', email })
+    }
+    if (event === 'INITIAL_SESSION' && returningFromGoogle) {
+      problem = 'googleFailed'
+      history.replaceState(history.state, '', location.pathname)
+    }
+    setState(signingOut ? { status: 'signedOut', byUser: true } : { status: 'signedOut', problem })
   })
 
   return {
@@ -66,6 +86,18 @@ export function createAuth(client: SupabaseClient): AuthApi {
     verifyCode: async (email, code) => {
       const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
       if (!error) clearPendingCode()
+      return error && toProblem(error)
+    },
+    signInWithGoogle: async () => {
+      if (!navigator.onLine) return 'offline'
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${location.origin}/entrar`,
+          // En un móvil con varias cuentas, deja elegir en lugar de usar la última
+          queryParams: { prompt: 'select_account' },
+        },
+      })
       return error && toProblem(error)
     },
     signOut: async () => {

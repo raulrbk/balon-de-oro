@@ -1,5 +1,12 @@
 export type AuthProblem =
-  'invalidEmail' | 'wrongCode' | 'incompleteCode' | 'tooMany' | 'offline' | 'unknown'
+  | 'invalidEmail'
+  | 'wrongCode'
+  | 'incompleteCode'
+  | 'tooMany'
+  | 'offline'
+  | 'googleCancelled'
+  | 'googleFailed'
+  | 'unknown'
 
 /** Cada mensaje dice qué ha pasado y qué hacer */
 export const PROBLEM_MESSAGES: Record<AuthProblem, string> = {
@@ -9,6 +16,8 @@ export const PROBLEM_MESSAGES: Record<AuthProblem, string> = {
   incompleteCode: 'Escribe las 6 cifras del código.',
   tooMany: 'Demasiados intentos seguidos. Espera unos minutos y prueba otra vez.',
   offline: 'No hay conexión. Comprueba tu red y prueba otra vez.',
+  googleCancelled: 'No has terminado de entrar con Google. Prueba otra vez o usa tu email.',
+  googleFailed: 'Google no ha podido completar el acceso. Prueba otra vez o usa tu email.',
   unknown: 'Algo ha fallado por nuestra parte. Prueba otra vez en un momento.',
 }
 

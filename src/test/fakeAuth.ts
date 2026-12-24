@@ -18,6 +18,7 @@ export function fakeAuth(initial: AuthState) {
     },
     sendCode: vi.fn<AuthApi['sendCode']>(() => Promise.resolve(null)),
     verifyCode: vi.fn<AuthApi['verifyCode']>(() => Promise.resolve(null)),
+    signInWithGoogle: vi.fn<AuthApi['signInWithGoogle']>(() => Promise.resolve(null)),
     signOut: vi.fn(() => {
       set({ status: 'signedOut', byUser: true })
       return Promise.resolve()

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { SESSION_STORAGE_KEY } from '../../shared/lib/supabase'
+import { clearPendingCode } from './pendingCode'
+import { toProblem, type AuthProblem } from './problems'
 
 export type AuthState =
   | { status: 'loading' }
@@ -10,6 +12,9 @@ export type AuthState =
 export interface AuthApi {
   getState: () => AuthState
   subscribe: (listener: () => void) => () => void
+  /** Las acciones devuelven el problema, o `null` si ha ido bien */
+  sendCode: (email: string) => Promise<AuthProblem | null>
+  verifyCode: (email: string, code: string) => Promise<AuthProblem | null>
   signOut: () => Promise<void>
 }
 
@@ -53,6 +58,15 @@ export function createAuth(client: SupabaseClient): AuthApi {
     subscribe: (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
+    },
+    sendCode: async (email) => {
+      const { error } = await client.auth.signInWithOtp({ email })
+      return error && toProblem(error)
+    },
+    verifyCode: async (email, code) => {
+      const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+      if (!error) clearPendingCode()
+      return error && toProblem(error)
     },
     signOut: async () => {
       signingOut = true

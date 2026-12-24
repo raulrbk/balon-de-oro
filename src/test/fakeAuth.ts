@@ -16,6 +16,8 @@ export function fakeAuth(initial: AuthState) {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
+    sendCode: vi.fn<AuthApi['sendCode']>(() => Promise.resolve(null)),
+    verifyCode: vi.fn<AuthApi['verifyCode']>(() => Promise.resolve(null)),
     signOut: vi.fn(() => {
       set({ status: 'signedOut', byUser: true })
       return Promise.resolve()

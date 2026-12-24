@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { SESSION_STORAGE_KEY } from '../../shared/lib/supabase'
 import { createAuth } from './auth'
+import { toProblem } from './problems'
 
 type Listener = (event: string, session: { user: { email: string } } | null) => void
 
@@ -92,4 +93,16 @@ test('cerrar sesión solo afecta a este dispositivo y queda marcado como volunta
 
   expect(supabaseAuth.signOut).toHaveBeenCalledWith({ scope: 'local' })
   expect(auth.getState()).toEqual({ status: 'signedOut', byUser: true })
+})
+
+test.each([
+  [{ code: 'otp_expired', status: 403 }, 'wrongCode'],
+  [{ code: 'over_email_send_rate_limit', status: 429 }, 'tooMany'],
+  [{ code: 'over_request_rate_limit', status: 429 }, 'tooMany'],
+  [{ code: 'email_address_invalid', status: 400 }, 'invalidEmail'],
+  [{ code: 'validation_failed', status: 400 }, 'invalidEmail'],
+  [{ name: 'AuthRetryableFetchError', status: 0 }, 'offline'],
+  [{ code: 'unexpected_failure', status: 500 }, 'unknown'],
+])('traduce el error de Supabase %j a %s', (error, problem) => {
+  expect(toProblem(error)).toBe(problem)
 })

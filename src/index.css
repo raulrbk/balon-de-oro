@@ -37,3 +37,11 @@ h2 {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-tinta);
 }
+
+/* Franjas del césped recién cortado */
+@utility mown-grass {
+  background: repeating-linear-gradient(
+    var(--color-cesped) 0 88px,
+    var(--color-cesped-sombra) 88px 176px
+  );
+}

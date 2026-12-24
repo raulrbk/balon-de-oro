@@ -1,6 +1,6 @@
 # Spec: identity — V1
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-24)
 Módulo: `identity` (ver [capability-map.md](capability-map.md)). Depende de: `platform`
 
 ## Objetivo
@@ -43,14 +43,14 @@ email verificado, que es lo que `roster` necesita para vincular la ficha. Si una
 dos con el mismo email, debe acabar en la misma cuenta.
 
 **Correo sin dominio propio** (decisión del autor, 2026-12-24: el dominio llega si la app se abre al
-público). Se propone enviar los códigos con una cuenta de Gmail creada solo para la app, usando una
+público). Los códigos se envían con una cuenta de Gmail creada solo para la app, usando una
 contraseña de aplicación. Vale para ~20 personas que entran una vez, pero tiene un tope diario de
 envíos y algún código puede acabar en spam. Google como botón principal reduce los envíos.
 
 ## Sin conexión
 
 El modo offline **no depende de cómo se entra**. Entrar siempre necesita internet, con cualquier
-método. Después, la sesión queda guardada en el móvil. Reparto propuesto:
+método. Después, la sesión queda guardada en el móvil. Reparto:
 
 | Qué | Dónde |
 |---|---|
@@ -61,8 +61,8 @@ método. Después, la sesión queda guardada en el móvil. Reparto propuesto:
 
 ## Enlaces de invitación
 
-La invitación por WhatsApp se diseña en `groups` y `roster` (**pendiente de aprobar**, porque añade
-una tabla). Lo que toca aquí es que el acceso **no pierda el destino**: quien abre un enlace de
+La invitación por WhatsApp se diseña en `groups` y `roster` (aprobada; la tabla
+nueva se enseña antes de `groups`). Lo que toca aquí es que el acceso **no pierda el destino**: quien abre un enlace de
 invitación sin sesión entra con Google o con código y vuelve a esa invitación, no a la portada.
 
 - El destino solo puede ser una ruta de la propia app. Un enlace manipulado no puede mandar a otra web.
@@ -122,7 +122,7 @@ supabase/templates/         → email con el código, en español
 | Playwright | Acceso completo con código contra el Supabase local, leyendo el correo de prueba en Mailpit. La sesión sobrevive a una recarga. Cerrar sesión protege las rutas |
 | Manual | Google, en la web publicada. Su pantalla no se automatiza |
 
-En CI se añade un job que levanta Supabase para el test de acceso.
+En CI, el job de E2E levanta Supabase antes de los tests.
 
 ## Boundaries
 
@@ -159,16 +159,12 @@ Hereda los límites globales. Propios de este módulo:
 - Borrar la cuenta y aviso de privacidad: hacen falta **antes de abrir la app fuera del grupo**,
   porque se guardan emails y fotos. Se especifican con `player-profile`.
 
-## Decisiones del autor
+## Decisiones del autor (2026-12-24)
 
-- **Sin dominio propio en esta versión** (2026-12-24). Se añadirá si la app se lanza al público.
-
-## Open Questions
-
-1. **¿Google más código, o solo Google?** Se recomienda Google más código, con el Gmail de la app.
-2. **¿Proyecto de Supabase nuevo?** Se recomienda. El actual, `Balon_de_lata`, es de la versión
-   anterior: un solo grupo y otras tablas. Uno nuevo se construye solo con las migraciones del repo,
-   igual que en local. El plan gratuito permite dos proyectos activos y pausa los que tienen poca
-   actividad durante 7 días ([documentación](https://supabase.com/docs/guides/platform/free-project-pausing)).
-3. **¿Invitación por enlace de WhatsApp?** Se recomienda. Si se aprueba, se revisan `data-model.md` y
-   `capability-map.md` antes de `groups`.
+- **Google y código por email.** Los códigos se envían con una cuenta de Gmail solo para la app.
+- **Sin dominio propio en esta versión.** Se añadirá si la app se lanza al público.
+- **Proyecto de Supabase nuevo y vacío.** El anterior, `Balon_de_lata`, no se toca. El plan gratuito
+  permite dos proyectos activos y pausa los que tienen poca actividad durante 7 días
+  ([documentación](https://supabase.com/docs/guides/platform/free-project-pausing)).
+- **Invitación por enlace de WhatsApp.** `data-model.md` se revisa, con la tabla nueva, antes de
+  empezar `groups`.

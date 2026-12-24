@@ -1,6 +1,6 @@
 # Plan de implementación: platform
 
-Estado: **aprobado** (2026-12-23)
+Estado: **terminado** (2026-12-24)
 Spec de origen: [spec/SPEC-platform.md](../spec/SPEC-platform.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -66,8 +66,8 @@ T7 + T5 ─ T8 README y .env.example ─ T9 Push y PR ─ T10 Vercel
 ### Fase 3: Publicación
 - [x] T7: Workflow de CI
 - [x] T8: README y `.env.example`
-- [ ] T9: Push y PR (**pide permiso**)
-- [ ] T10: Vercel (**pide permiso** y tu login)
+- [x] T9: Push y PR (**pide permiso**)
+- [x] T10: Vercel (**pide permiso** y tu login)
 
 **Control final:** se cumplen todos los criterios de éxito del spec.
 

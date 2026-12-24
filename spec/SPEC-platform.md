@@ -1,6 +1,6 @@
 # Spec: platform — V1
 
-Estado: **aprobado** (2026-12-23)
+Estado: **implementado** (2026-12-24)
 Módulo: `platform` (ver [capability-map.md](capability-map.md)). Depende de: —
 
 ## Objetivo
@@ -140,20 +140,20 @@ Hereda los límites globales de [capability-map.md](capability-map.md). Propios 
 
 ## Success Criteria
 
-- [ ] `node --version` da 24.x.
-- [ ] `npm ci && npm run check` termina sin errores en un clon limpio.
-- [ ] `npm run dev` muestra "Balón de Oro" en `localhost:5173`, con Tailwind aplicado.
-- [ ] `npm test` ejecuta y pasa al menos 1 test unitario.
-- [ ] `npm run test:e2e` pasa el test de humo en viewport móvil.
-- [ ] `npm run lint` falla si se introduce un `any` o se rompe una regla de hooks
+- [x] `node --version` da 24.x.
+- [x] `npm ci && npm run check` termina sin errores en un clon limpio.
+- [x] `npm run dev` muestra "Balón de Oro" en `localhost:5173`, con Tailwind aplicado.
+- [x] `npm test` ejecuta y pasa al menos 1 test unitario.
+- [x] `npm run test:e2e` pasa el test de humo en viewport móvil.
+- [x] `npm run lint` falla si se introduce un `any` o se rompe una regla de hooks
       (comprobado a mano una vez).
-- [ ] `npm run db:start` levanta Supabase local y el panel Studio abre en `localhost:54323`.
-- [ ] `npm run db:test` se ejecuta. Puede ser con 0 tests o con un test trivial `select plan(1)`.
-- [ ] El workflow de CI se ejecuta en un push o PR a GitHub y queda en verde.
-- [ ] `.env.example` documenta `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con valores
+- [x] `npm run db:start` levanta Supabase local y el panel Studio abre en `localhost:54323`.
+- [x] `npm run db:test` se ejecuta. Puede ser con 0 tests o con un test trivial `select plan(1)`.
+- [x] El workflow de CI se ejecuta en un push o PR a GitHub y queda en verde.
+- [x] `.env.example` documenta `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con valores
       de ejemplo. `.env` sigue ignorado por git.
-- [ ] El README se reescribe: qué es, requisitos (Node 24, Docker) y comandos.
-- [ ] Hay un deploy de Vercel con la pantalla de bienvenida, previa aprobación.
+- [x] El README se reescribe: qué es, requisitos (Node 24, Docker) y comandos.
+- [x] Hay un deploy de Vercel con la pantalla de bienvenida, previa aprobación.
 
 ## Out of Scope (Deferred)
 

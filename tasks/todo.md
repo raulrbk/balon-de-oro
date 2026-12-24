@@ -95,23 +95,23 @@ Sin `supabase link`: no hay conexión con el proyecto real.
 - **Depende de:** T5 y T7
 - **Archivos:** `README.md`, `.env.example`
 
-### [ ] T9: Push y PR (S) — pide permiso
+### [x] T9: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [ ] El diff completo está revisado y no contiene secretos.
-  - [ ] La PR está abierta y la CI en verde.
+  - [x] El diff completo está revisado y no contiene secretos.
+  - [x] La PR está abierta y la CI en verde.
 - **Verificar:** estado de la CI en GitHub.
 - **Depende de:** T8 y tu permiso
 - **Archivos:** ninguno
 
-### [ ] T10: Vercel (S) — pide permiso y tu login
+### [x] T10: Vercel (S) — pide permiso y tu login
 - **Aceptación:**
-  - [ ] El proyecto de Vercel está conectado al repo de GitHub.
-  - [ ] La URL desplegada muestra la pantalla de bienvenida, y una ruta inventada no da 404.
+  - [x] El proyecto de Vercel está conectado al repo de GitHub.
+  - [x] La URL desplegada muestra la pantalla de bienvenida, y una ruta inventada no da 404.
 - **Verificar:** abrir la URL en el navegador y desde tu móvil.
 - **Depende de:** T9, tu login en Vercel y tu permiso
 - **Archivos:** `vercel.json`, solo si hace falta
 
 ### Control final
-- [ ] Todos los criterios de éxito de `SPEC-platform.md` están marcados.
-- [ ] Merge a `main`, con tu permiso.
-- [ ] El spec pasa a estado "implementado" y empieza el spec de `identity`.
+- [x] Todos los criterios de éxito de `SPEC-platform.md` están marcados.
+- [x] Merge a `main`, con tu permiso.
+- [x] El spec pasa a estado "implementado" y empieza el spec de `identity`.

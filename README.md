@@ -4,7 +4,7 @@ App para grupos de amigos que juegan al fútbol: registrar partidos, votar al MV
 el ranking anual que decide el Balón de Oro. Pensada para el móvil.
 
 > **Estado:** en construcción. Está lista la base técnica (módulo `platform`), y todavía no
-> hay funcionalidad de producto.
+> hay funcionalidad de producto. Web: <https://balon-de-oro-two.vercel.app>
 
 ## Tecnologías
 

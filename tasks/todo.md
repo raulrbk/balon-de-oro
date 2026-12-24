@@ -7,81 +7,81 @@ qué se hizo y por qué.
 
 ## Fase 1: Base
 
-### [ ] T1: Colores y fuentes de Pachanga (S)
+### [x] T1: Colores y fuentes de Pachanga (S)
 Pasar los colores y la tipografía de `design.md` a la app y retirar los provisionales.
 
 - **Aceptación:**
-  - [ ] Los colores de `design.md` existen como tokens de Tailwind y no queda ninguno provisional.
-  - [ ] Barlow y Barlow Condensed se sirven desde la app, sin peticiones a otros dominios.
+  - [x] Los colores de `design.md` existen como tokens de Tailwind y no queda ninguno provisional.
+  - [x] Barlow y Barlow Condensed se sirven desde la app, sin peticiones a otros dominios.
 - **Verificar:** `npm run check`, captura a tamaño móvil y peticiones de red en el navegador.
 - **Depende de:** nada
 - **Archivos:** `package.json`, `src/index.css`, `src/main.tsx`, `src/app/App.tsx`
 
-### [ ] T2: Cliente de Supabase y email con código en local (M)
+### [x] T2: Cliente de Supabase y email con código en local (M)
 - **Aceptación:**
-  - [ ] Pedir acceso en local envía un email en español con 6 cifras y sin enlace, tanto la primera
+  - [x] Pedir acceso en local envía un email en español con 6 cifras y sin enlace, tanto la primera
         vez como las siguientes.
-  - [ ] Si faltan las variables, la app lo dice al arrancar en lugar de fallar más tarde.
-  - [ ] `.env.example` usa `VITE_SUPABASE_PUBLISHABLE_KEY`.
+  - [x] Si faltan las variables, la app lo dice al arrancar en lugar de fallar más tarde.
+  - [x] `.env.example` usa `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - **Verificar:** test del cliente, `npm run db:start` y leer los dos emails en Mailpit.
 - **Depende de:** Docker Desktop abierto
 - **Archivos:** `src/shared/lib/supabase.ts`, `supabase/config.jsonc`, `supabase/templates/codigo.html`, `.env.example`, `package.json`
 
-### [ ] T3: Sesión, rutas protegidas y destino (M)
+### [x] T3: Sesión, rutas protegidas y destino (M)
 - **Aceptación:**
-  - [ ] Sin sesión, una ruta interior lleva a "Entrar" y recuerda el destino.
-  - [ ] Mientras se comprueba la sesión no parpadea la pantalla de entrar.
-  - [ ] Un destino hacia otra web (`https://…`, `//…`, `/\…`) se ignora.
+  - [x] Sin sesión, una ruta interior lleva a "Entrar" y recuerda el destino.
+  - [x] Mientras se comprueba la sesión no parpadea la pantalla de entrar.
+  - [x] Un destino hacia otra web (`https://…`, `//…`, `/\…`) se ignora.
 - **Verificar:** tests escritos antes que el código.
 - **Depende de:** T1 y T2
 - **Archivos:** `src/app/App.tsx`, `src/features/identity/session.tsx`, `src/features/identity/destination.ts` y sus tests
 
 ### Control A
-- [ ] El código llega por email en local y las rutas interiores están protegidas.
+- [x] El código llega por email en local y las rutas interiores están protegidas.
 
 ## Fase 2: Entrar
 
-### [ ] T4: Entrar con código (M)
+### [x] T4: Entrar con código (M)
 Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
 
 - **Aceptación:**
-  - [ ] Se entra con email y código, y se vuelve al destino guardado.
-  - [ ] Cada error dice qué hacer: email no válido, código incorrecto o caducado, demasiados
+  - [x] Se entra con email y código, y se vuelve al destino guardado.
+  - [x] Cada error dice qué hacer: email no válido, código incorrecto o caducado, demasiados
         intentos y sin conexión.
-  - [ ] "Enviar otro" espera 60 segundos y las pantallas se manejan con teclado.
+  - [x] "Enviar otro" espera 60 segundos y las pantallas se manejan con teclado.
 - **Verificar:** tests de cada estado y prueba manual en local a tamaño móvil.
 - **Depende de:** T3
 - **Archivos:** `src/features/identity/` (`SignInPage`, `CodePage`, `NoGroupPage`, `errors.ts`, `auth.ts`) y sus tests
 
-### [ ] T5: E2E del acceso y CI (M)
+### [x] T5: E2E del acceso y CI (M)
 - **Aceptación:**
-  - [ ] Un test entra leyendo el código en Mailpit, recarga y sigue dentro.
-  - [ ] Otro abre una ruta interior sin sesión, entra y acaba en esa ruta.
-  - [ ] Tras cerrar sesión, "atrás" no enseña una pantalla interior.
-  - [ ] El job de E2E de la CI levanta Supabase antes de los tests.
+  - [x] Un test entra leyendo el código en Mailpit, recarga y sigue dentro.
+  - [x] Otro abre una ruta interior sin sesión, entra y acaba en esa ruta.
+  - [x] Tras cerrar sesión, "atrás" no enseña una pantalla interior.
+  - [x] El job de E2E de la CI levanta Supabase antes de los tests.
 - **Verificar:** `npm run test:e2e` en local. La CI se comprueba en T8.
 - **Depende de:** T4
 - **Archivos:** `e2e/login.spec.ts`, `e2e/home.spec.ts`, `playwright.config.ts`, `.github/workflows/ci.yml`
 
-### [ ] T6: Entrar con Google (S)
+### [x] T6: Entrar con Google (S)
 - **Aceptación:**
-  - [ ] El botón lleva a Google con el flujo PKCE y vuelve a la app.
-  - [ ] Cancelar en Google vuelve a "Entrar" con un mensaje claro.
+  - [x] El botón lleva a Google con el flujo PKCE y vuelve a la app.
+  - [x] Cancelar en Google vuelve a "Entrar" con un mensaje claro.
 - **Verificar:** tests con Google simulado. El acceso real se prueba en T10.
 - **Depende de:** T4
 - **Archivos:** `src/features/identity/auth.ts`, `src/features/identity/SignInPage.tsx` y sus tests
 
-### [ ] T7: Sin conexión (S)
+### [x] T7: Sin conexión (S)
 - **Aceptación:**
-  - [ ] Con la sesión guardada, perder la red avisa y no manda a "Entrar", aunque el token haya
+  - [x] Con la sesión guardada, perder la red avisa y no manda a "Entrar", aunque el token haya
         caducado.
-  - [ ] Al volver la red, el aviso desaparece y la sesión se renueva sola.
+  - [x] Al volver la red, el aviso desaparece y la sesión se renueva sola.
 - **Verificar:** E2E que corta la red y caduca el token. Abrir la app instalada sin red llega con `pwa`.
 - **Depende de:** T5
 - **Archivos:** `src/features/identity/session.tsx`, `src/app/OfflineNotice.tsx`, `e2e/offline.spec.ts`
 
 ### Control B
-- [ ] En un clon limpio pasan `npm run check` y `npm run test:e2e`.
+- [x] En un clon limpio pasan `npm run check` y `npm run test:e2e`.
 - [ ] Pruebas las pantallas en local y das el visto bueno.
 
 ## Fase 3: Publicación

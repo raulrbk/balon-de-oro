@@ -1,6 +1,6 @@
 # Plan de implementación: identity
 
-Estado: **aprobado** (2026-12-24)
+Estado: **aprobado, fases 1 y 2 hechas** (2026-12-24)
 Spec de origen: [spec/SPEC-identity.md](../spec/SPEC-identity.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -44,17 +44,17 @@ T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 ## Lista de tareas
 
 ### Fase 1: Base
-- [ ] T1: Colores y fuentes de Pachanga
-- [ ] T2: Cliente de Supabase y email con código en local
-- [ ] T3: Sesión, rutas protegidas y destino
+- [x] T1: Colores y fuentes de Pachanga
+- [x] T2: Cliente de Supabase y email con código en local
+- [x] T3: Sesión, rutas protegidas y destino
 
 **Control A:** en local llega un email con 6 cifras y una ruta interior sin sesión lleva a "Entrar".
 
 ### Fase 2: Entrar
-- [ ] T4: Entrar con código
-- [ ] T5: E2E del acceso y CI
-- [ ] T6: Entrar con Google
-- [ ] T7: Sin conexión
+- [x] T4: Entrar con código
+- [x] T5: E2E del acceso y CI
+- [x] T6: Entrar con Google
+- [x] T7: Sin conexión
 
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 

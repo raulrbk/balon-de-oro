@@ -40,6 +40,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # La app no arranca sin Supabase. Se dejan fuera los servicios que los tests no usan
+      - run: npx supabase start -x studio,postgres-meta,storage-api,imgproxy
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

@@ -1,6 +1,6 @@
 # Plan de implementación: identity
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-24)
 Spec de origen: [spec/SPEC-identity.md](../spec/SPEC-identity.md)
 Detalle de cada tarea: [todo.md](todo.md)
 

@@ -42,7 +42,7 @@ test('tras entrar se vuelve a la ruta que se pidió', () => {
 
 test('mientras se comprueba la sesión no se enseña ni la app ni la pantalla de entrar', () => {
   renderApp('/entrar', { status: 'loading' })
-  expect(screen.getByRole('status')).toHaveTextContent('Entrando')
+  expect(screen.getByText('Entrando…')).toBeVisible()
   expect(screen.queryByRole('heading')).not.toBeInTheDocument()
 })
 

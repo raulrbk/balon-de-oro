@@ -6,6 +6,7 @@ import { AuthContext, useSession } from '../features/identity/session'
 import SignInPage from '../features/identity/SignInPage'
 import LoadingScreen from './LoadingScreen'
 import NotFoundPage from './NotFoundPage'
+import OfflineNotice from './OfflineNotice'
 import RequireSession from './RequireSession'
 
 function SignInRoute() {
@@ -25,6 +26,7 @@ export default function App({ auth }: { auth: AuthApi }) {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      <OfflineNotice />
     </AuthContext>
   )
 }

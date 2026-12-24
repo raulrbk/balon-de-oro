@@ -42,6 +42,34 @@ Comprobado en la documentación de Supabase el 2026-12-24:
 email verificado, que es lo que `roster` necesita para vincular la ficha. Si una persona usa las
 dos con el mismo email, debe acabar en la misma cuenta.
 
+**Correo sin dominio propio** (decisión del autor, 2026-12-24: el dominio llega si la app se abre al
+público). Se propone enviar los códigos con una cuenta de Gmail creada solo para la app, usando una
+contraseña de aplicación. Vale para ~20 personas que entran una vez, pero tiene un tope diario de
+envíos y algún código puede acabar en spam. Google como botón principal reduce los envíos.
+
+## Sin conexión
+
+El modo offline **no depende de cómo se entra**. Entrar siempre necesita internet, con cualquier
+método. Después, la sesión queda guardada en el móvil. Reparto propuesto:
+
+| Qué | Dónde |
+|---|---|
+| Abrir la app sin conexión no cierra la sesión: avisa y se recupera sola al volver la red | `identity` |
+| Abrir la app instalada y ver los últimos datos cargados (ranking, partidos, alineación) | `pwa`, V1 |
+| No perder un resultado a medio rellenar si se va la cobertura | `matches`, V1 |
+| Crear partidos o votar sin conexión y sincronizar después | V2: hay que resolver conflictos entre dos admins, y el plazo del voto lo decide el servidor |
+
+## Enlaces de invitación
+
+La invitación por WhatsApp se diseña en `groups` y `roster` (**pendiente de aprobar**, porque añade
+una tabla). Lo que toca aquí es que el acceso **no pierda el destino**: quien abre un enlace de
+invitación sin sesión entra con Google o con código y vuelve a esa invitación, no a la portada.
+
+- El destino solo puede ser una ruta de la propia app. Un enlace manipulado no puede mandar a otra web.
+- Google bloquea su acceso dentro de navegadores incrustados en otras apps
+  ([documentación](https://developers.googleblog.com/2021/06/upcoming-security-changes-to-googles-oauth-2.0-authorization-endpoint.html)).
+  Hay que probar el enlace desde WhatsApp en Android y en iPhone. El código por email es la alternativa.
+
 ## Pantallas
 
 Siguen [design.md](design.md).
@@ -111,6 +139,11 @@ Hereda los límites globales. Propios de este módulo:
 - [ ] Con un email cualquiera, en local, se entra con el código en menos de 1 minuto.
 - [ ] Un código incorrecto o caducado explica qué hacer y deja pedir otro.
 - [ ] La sesión sigue activa tras recargar y tras cerrar y abrir el navegador.
+- [ ] Abrir la app sin conexión con la sesión iniciada no obliga a volver a entrar, aunque haya pasado
+      más de una hora.
+- [ ] Quien abre una ruta interior sin sesión vuelve a esa ruta tras entrar, con Google y con código.
+- [ ] Un destino que apunta a otra web se ignora.
+- [ ] Un enlace a la app abierto desde WhatsApp permite entrar, en Android y en iPhone.
 - [ ] Sin sesión no se llega a ninguna pantalla interior, ni escribiendo la dirección a mano.
 - [ ] Cerrar sesión funciona y el botón "atrás" no devuelve a una pantalla interior.
 - [ ] En la web publicada, entra con Google una persona que no es del equipo de Supabase.
@@ -126,11 +159,16 @@ Hereda los límites globales. Propios de este módulo:
 - Borrar la cuenta y aviso de privacidad: hacen falta **antes de abrir la app fuera del grupo**,
   porque se guardan emails y fotos. Se especifican con `player-profile`.
 
+## Decisiones del autor
+
+- **Sin dominio propio en esta versión** (2026-12-24). Se añadirá si la app se lanza al público.
+
 ## Open Questions
 
-1. **¿Google más código, o solo una de las dos?** Solo Google es lo más rápido y gratis, pero deja
-   fuera a quien no tenga cuenta. Solo código exige el servicio de correo desde el primer día.
-2. **¿Tienes o quieres un dominio propio?** Los servicios de correo suelen pedirlo para enviar
-   emails que no acaben en spam. También arreglaría la dirección actual, `balon-de-oro-two.vercel.app`.
-3. **¿Qué hacemos con el proyecto de Supabase anterior?** Se puede crear uno nuevo y vacío para esta
-   versión, o reutilizar el que tengas. Se recomienda uno nuevo, sin tocar los datos del antiguo.
+1. **¿Google más código, o solo Google?** Se recomienda Google más código, con el Gmail de la app.
+2. **¿Proyecto de Supabase nuevo?** Se recomienda. El actual, `Balon_de_lata`, es de la versión
+   anterior: un solo grupo y otras tablas. Uno nuevo se construye solo con las migraciones del repo,
+   igual que en local. El plan gratuito permite dos proyectos activos y pausa los que tienen poca
+   actividad durante 7 días ([documentación](https://supabase.com/docs/guides/platform/free-project-pausing)).
+3. **¿Invitación por enlace de WhatsApp?** Se recomienda. Si se aprueba, se revisan `data-model.md` y
+   `capability-map.md` antes de `groups`.

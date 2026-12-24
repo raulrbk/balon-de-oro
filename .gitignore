@@ -3,4 +3,9 @@ dist
 .env
 .env.local
 .DS_Store
-# 
+playwright-report
+test-results
+
+.vercel
+.env*
+!.env.example

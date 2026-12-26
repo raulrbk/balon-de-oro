@@ -82,14 +82,14 @@ Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
 
 ### Control B
 - [x] En un clon limpio pasan `npm run check` y `npm run test:e2e`.
-- [ ] Pruebas las pantallas en local y das el visto bueno.
+- [x] Pruebas las pantallas en local y das el visto bueno.
 
 ## Fase 3: Publicación
 
-### [ ] T8: Push y PR (S) — pide permiso
+### [x] T8: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [ ] El diff está revisado y no contiene secretos.
-  - [ ] README actualizado, PR abierta y CI en verde.
+  - [x] El diff está revisado y no contiene secretos.
+  - [x] README actualizado, PR abierta y CI en verde.
 - **Verificar:** estado de la CI en GitHub.
 - **Depende de:** T5, T6, T7 y tu permiso
 - **Archivos:** `README.md`

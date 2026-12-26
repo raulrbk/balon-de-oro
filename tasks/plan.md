@@ -59,7 +59,7 @@ T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 3: Publicación
-- [ ] T8: Push y PR (pide permiso)
+- [x] T8: Push y PR (pide permiso)
 - [ ] T9: Cuentas en la nube (las creas tú, con guía)
 - [ ] T10: Prueba con móviles reales y merge (pide permiso)
 

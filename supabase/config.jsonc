@@ -190,7 +190,8 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://127.0.0.1:5173"],
+    // Exactas a propósito. 5173 es `npm run dev` y 4173 el build que prueba Playwright
+    "additional_redirect_urls": ["http://localhost:5173/entrar", "http://localhost:4173/entrar"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -257,8 +258,8 @@
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
-      // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // Activado como en la nube: quien entra por primera vez recibe la plantilla `confirmation`.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,13 +283,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Las dos envían el mismo código: `confirmation` la primera vez y `magic_link` las siguientes
+      "template": {
+        "confirmation": {
+          "subject": "{{ .Token }} es tu código de Balón de Oro",
+          "content_path": "./supabase/templates/codigo.html"
+        },
+        "magic_link": {
+          "subject": "{{ .Token }} es tu código de Balón de Oro",
+          "content_path": "./supabase/templates/codigo.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -386,6 +391,14 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Valores inventados: en local el botón llega hasta Google, pero Google los rechaza.
+      // Los de verdad van solo en el panel del proyecto en la nube, nunca aquí
+      "google": {
+        "enabled": true,
+        "client_id": "local-sin-configurar",
+        "secret": "local-sin-configurar",
+        "skip_nonce_check": false
+      },
       "apple": {
         "enabled": false,
         "client_id": "",

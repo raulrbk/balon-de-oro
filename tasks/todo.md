@@ -1,117 +1,119 @@
-# Tareas: platform
+# Tareas: identity
 
-Plan: [plan.md](plan.md) · Spec: [SPEC-platform.md](../spec/SPEC-platform.md)
+Plan: [plan.md](plan.md) · Spec: [SPEC-identity.md](../spec/SPEC-identity.md)
 
-Cada tarea termina con un commit en `feat/platform` y una explicación de qué se hizo y por qué.
+Cada tarea termina con `npm run check` en verde, un commit en `feat/identity` y una explicación de
+qué se hizo y por qué.
 
 ## Fase 1: Base
 
-### [x] T1: Actualizar Node y preparar la rama (S)
-Instalar Node 24, crear la rama y guardar en git los specs y el borrado del proyecto anterior.
+### [x] T1: Colores y fuentes de Pachanga (S)
+Pasar los colores y la tipografía de `design.md` a la app y retirar los provisionales.
 
 - **Aceptación:**
-  - [x] `node --version` da 24.x y `.nvmrc` fija esa versión.
-  - [x] Existe la rama `feat/platform` con los documentos y el borrado en commits separados.
-  - [x] El spec refleja las versiones aprobadas en el plan.
-- **Verificar:** `node --version`, `git log --oneline` y `git status`.
+  - [x] Los colores de `design.md` existen como tokens de Tailwind y no queda ninguno provisional.
+  - [x] Barlow y Barlow Condensed se sirven desde la app, sin peticiones a otros dominios.
+- **Verificar:** `npm run check`, captura a tamaño móvil y peticiones de red en el navegador.
 - **Depende de:** nada
-- **Archivos:** `.nvmrc`, `.gitattributes`, `spec/SPEC-platform.md`
+- **Archivos:** `package.json`, `src/index.css`, `src/main.tsx`, `src/app/App.tsx`
 
-### [x] T2: App mínima con Vite, React y TypeScript (M)
-Crear a mano la configuración mínima, sin plantilla, para que cada archivo tenga una explicación.
-
+### [x] T2: Cliente de Supabase y email con código en local (M)
 - **Aceptación:**
-  - [x] `npm run dev` sirve la app en `localhost:5173`.
-  - [x] TypeScript está en modo `strict`, y `typecheck` falla con un error de tipos provocado.
-  - [x] `npm run build` genera `dist/`.
-- **Verificar:** `npm run typecheck`, `npm run build` y abrir la app en el navegador.
-- **Depende de:** T1
-- **Archivos:** `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.tsx`, `src/app/App.tsx`
+  - [x] Pedir acceso en local envía un email en español con 6 cifras y sin enlace, tanto la primera
+        vez como las siguientes.
+  - [x] Si faltan las variables, la app lo dice al arrancar en lugar de fallar más tarde.
+  - [x] `.env.example` usa `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- **Verificar:** test del cliente, `npm run db:start` y leer los dos emails en Mailpit.
+- **Depende de:** Docker Desktop abierto
+- **Archivos:** `src/shared/lib/supabase.ts`, `supabase/config.jsonc`, `supabase/templates/codigo.html`, `.env.example`, `package.json`
 
-### [x] T3: Vitest y pantalla de bienvenida con Tailwind (M)
-Primer ciclo de TDD: escribir el test, verlo fallar y hacer la pantalla.
-
+### [x] T3: Sesión, rutas protegidas y destino (M)
 - **Aceptación:**
-  - [x] El test busca el título "Balón de Oro" por su rol y falla antes de crear la pantalla.
-  - [x] La pantalla se ve bien a 375 px de ancho y usa el token `--color-gold`.
-- **Verificar:** `npm test` y captura en el navegador a tamaño móvil.
-- **Depende de:** T2
-- **Archivos:** `src/app/App.test.tsx`, `src/app/App.tsx`, `src/test/setup.ts`, `src/index.css`, `vite.config.ts`
+  - [x] Sin sesión, una ruta interior lleva a "Entrar" y recuerda el destino.
+  - [x] Mientras se comprueba la sesión no parpadea la pantalla de entrar.
+  - [x] Un destino hacia otra web (`https://…`, `//…`, `/\…`) se ignora.
+- **Verificar:** tests escritos antes que el código.
+- **Depende de:** T1 y T2
+- **Archivos:** `src/app/App.tsx`, `src/features/identity/session.tsx`, `src/features/identity/destination.ts` y sus tests
 
 ### Control A
-- [x] `npm test`, `npm run typecheck` y `npm run build` pasan.
-- [x] La pantalla de bienvenida se ve en el navegador sin errores de consola.
+- [x] El código llega por email en local y las rutas interiores están protegidas.
 
-## Fase 2: Calidad y base de datos
+## Fase 2: Entrar
 
-### [x] T4: ESLint, Prettier y comando `check` (M)
+### [x] T4: Entrar con código (M)
+Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
+
 - **Aceptación:**
-  - [x] `npm run lint` falla con un `any` y con un hook mal usado, y pasa al quitarlos.
-  - [x] `npm run format:check` pasa en Windows con archivos LF.
-  - [x] `npm run check` encadena lint, formato, tipos, tests y build.
-- **Verificar:** provocar los dos errores de lint, deshacerlos y ejecutar `npm run check`.
+  - [x] Se entra con email y código, y se vuelve al destino guardado.
+  - [x] Cada error dice qué hacer: email no válido, código incorrecto o caducado, demasiados
+        intentos y sin conexión.
+  - [x] "Enviar otro" espera 60 segundos y las pantallas se manejan con teclado.
+- **Verificar:** tests de cada estado y prueba manual en local a tamaño móvil.
 - **Depende de:** T3
-- **Archivos:** `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `package.json`
+- **Archivos:** `src/features/identity/` (`SignInPage`, `CodePage`, `NoGroupPage`, `errors.ts`, `auth.ts`) y sus tests
 
-### [x] T5: Supabase en local (M)
-Sin `supabase link`: no hay conexión con el proyecto real.
-
+### [x] T5: E2E del acceso y CI (M)
 - **Aceptación:**
-  - [x] `npm run db:start` arranca y Studio abre en `localhost:54323`.
-  - [x] `npm run db:reset` termina sin errores.
-  - [x] `npm run db:test` ejecuta y pasa un test pgTAP trivial.
-- **Verificar:** los tres comandos, abrir Studio y parar con `npm run db:stop`.
-- **Depende de:** T2 y Docker Desktop arrancado
-- **Archivos:** `supabase/config.jsonc`, `supabase/seed.sql`, `supabase/tests/smoke.test.sql`, `package.json`
-
-### [x] T6: Playwright en viewport móvil (S)
-- **Aceptación:**
-  - [x] `npm run test:e2e` levanta la preview solo y comprueba el título en un viewport de móvil.
-  - [x] El test falla si hay errores en la consola del navegador (comprobado provocando uno).
-- **Verificar:** `npm run test:e2e`.
+  - [x] Un test entra leyendo el código en Mailpit, recarga y sigue dentro.
+  - [x] Otro abre una ruta interior sin sesión, entra y acaba en esa ruta.
+  - [x] Tras cerrar sesión, "atrás" no enseña una pantalla interior.
+  - [x] El job de E2E de la CI levanta Supabase antes de los tests.
+- **Verificar:** `npm run test:e2e` en local. La CI se comprueba en T8.
 - **Depende de:** T4
-- **Archivos:** `playwright.config.ts`, `e2e/home.spec.ts`, `.gitignore`, `package.json`
+- **Archivos:** `e2e/login.spec.ts`, `e2e/home.spec.ts`, `playwright.config.ts`, `.github/workflows/ci.yml`
+
+### [x] T6: Entrar con Google (S)
+- **Aceptación:**
+  - [x] El botón lleva a Google con el flujo PKCE y vuelve a la app.
+  - [x] Cancelar en Google vuelve a "Entrar" con un mensaje claro.
+- **Verificar:** tests con Google simulado. El acceso real se prueba en T10.
+- **Depende de:** T4
+- **Archivos:** `src/features/identity/auth.ts`, `src/features/identity/SignInPage.tsx` y sus tests
+
+### [x] T7: Sin conexión (S)
+- **Aceptación:**
+  - [x] Con la sesión guardada, perder la red avisa y no manda a "Entrar", aunque el token haya
+        caducado.
+  - [x] Al volver la red, el aviso desaparece y la sesión se renueva sola.
+- **Verificar:** E2E que corta la red y caduca el token. Abrir la app instalada sin red llega con `pwa`.
+- **Depende de:** T5
+- **Archivos:** `src/features/identity/session.tsx`, `src/app/OfflineNotice.tsx`, `e2e/offline.spec.ts`
 
 ### Control B
-- [x] En un clon limpio, `npm ci`, `npm run check` y `npm run test:e2e` pasan.
-- [x] Revisión contigo antes de publicar nada.
+- [x] En un clon limpio pasan `npm run check` y `npm run test:e2e`.
+- [ ] Pruebas las pantallas en local y das el visto bueno.
 
 ## Fase 3: Publicación
 
-### [x] T7: Workflow de CI (S)
+### [ ] T8: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [x] Se ejecuta en cada PR y en cada push a `main`, con la versión de Node de `.nvmrc`.
-  - [x] Tiene dos jobs en paralelo: `check` y `e2e`.
-  - [x] El token del workflow solo tiene permiso de lectura.
-- **Verificar:** revisar el YAML. La ejecución real se comprueba en T9.
-- **Depende de:** T6
-- **Archivos:** `.github/workflows/ci.yml`
-
-### [x] T8: README y `.env.example` (S)
-- **Aceptación:**
-  - [x] El README explica qué es, los requisitos y los comandos, sin restos del proyecto anterior.
-  - [x] `.env.example` tiene solo valores de ejemplo y `git check-ignore .env` confirma que `.env` se ignora.
-- **Verificar:** seguir el README paso a paso en un clon limpio.
-- **Depende de:** T5 y T7
-- **Archivos:** `README.md`, `.env.example`
-
-### [x] T9: Push y PR (S) — pide permiso
-- **Aceptación:**
-  - [x] El diff completo está revisado y no contiene secretos.
-  - [x] La PR está abierta y la CI en verde.
+  - [ ] El diff está revisado y no contiene secretos.
+  - [ ] README actualizado, PR abierta y CI en verde.
 - **Verificar:** estado de la CI en GitHub.
-- **Depende de:** T8 y tu permiso
+- **Depende de:** T5, T6, T7 y tu permiso
+- **Archivos:** `README.md`
+
+### [ ] T9: Cuentas en la nube (M) — las creas tú, con guía
+- **Aceptación:**
+  - [ ] Proyecto de Supabase nuevo, en Europa, con las plantillas, códigos de 6 cifras y las
+        direcciones permitidas.
+  - [ ] Google Cloud y el Gmail de la app conectados. Sus claves solo están en el panel de Supabase.
+  - [ ] Vercel tiene la dirección y la clave pública de Supabase.
+- **Verificar:** la web de prueba de la PR deja entrar con Google y con código.
+- **Depende de:** T8 y tus cuentas
 - **Archivos:** ninguno
 
-### [x] T10: Vercel (S) — pide permiso y tu login
+### [ ] T10: Prueba con móviles reales y merge (S) — pide permiso
 - **Aceptación:**
-  - [x] El proyecto de Vercel está conectado al repo de GitHub.
-  - [x] La URL desplegada muestra la pantalla de bienvenida, y una ruta inventada no da 404.
-- **Verificar:** abrir la URL en el navegador y desde tu móvil.
-- **Depende de:** T9, tu login en Vercel y tu permiso
-- **Archivos:** `vercel.json`, solo si hace falta
+  - [ ] Merge a `main`, con tu permiso, y web real funcionando.
+  - [ ] Una persona ajena a tu equipo de Supabase entra con Google y con código, y con el mismo
+        email acaba en la misma cuenta.
+  - [ ] Un enlace abierto desde WhatsApp deja entrar en Android y en iPhone.
+- **Verificar:** en los móviles, con la lista de criterios del spec.
+- **Depende de:** T9
+- **Archivos:** ninguno
 
 ### Control final
-- [x] Todos los criterios de éxito de `SPEC-platform.md` están marcados.
-- [x] Merge a `main`, con tu permiso.
-- [x] El spec pasa a estado "implementado" y empieza el spec de `identity`.
+- [ ] Todos los criterios de éxito de `SPEC-identity.md` están marcados.
+- [ ] El spec pasa a "implementado" y empieza el de `groups`, con la tabla de invitaciones.

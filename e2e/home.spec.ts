@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('la home carga en el móvil sin errores', async ({ page }) => {
+test('la app carga en el móvil sin errores', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {

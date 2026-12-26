@@ -1,8 +1,32 @@
-export default function App() {
+import { Navigate, Route, Routes } from 'react-router'
+import type { AuthApi } from '../features/identity/auth'
+import { readDestination } from '../features/identity/destination'
+import NoGroupPage from '../features/identity/NoGroupPage'
+import { AuthContext, useSession } from '../features/identity/session'
+import SignInPage from '../features/identity/SignInPage'
+import LoadingScreen from './LoadingScreen'
+import NotFoundPage from './NotFoundPage'
+import OfflineNotice from './OfflineNotice'
+import RequireSession from './RequireSession'
+
+function SignInRoute() {
+  const session = useSession()
+  if (session.status === 'loading') return <LoadingScreen />
+  if (session.status === 'signedIn') return <Navigate to={readDestination()} replace />
+  return <SignInPage />
+}
+
+export default function App({ auth }: { auth: AuthApi }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
-      <h1 className="text-4xl font-bold text-gold">Balón de Oro</h1>
-      <p className="text-muted">Partidos, votos y ranking de tu grupo de fútbol.</p>
-    </main>
+    <AuthContext value={auth}>
+      <Routes>
+        <Route path="/entrar" element={<SignInRoute />} />
+        <Route element={<RequireSession />}>
+          <Route index element={<NoGroupPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+      <OfflineNotice />
+    </AuthContext>
   )
 }

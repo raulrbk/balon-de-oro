@@ -1,89 +1,89 @@
-# Plan de implementación: platform
+# Plan de implementación: identity
 
-Estado: **terminado** (2026-12-24)
-Spec de origen: [spec/SPEC-platform.md](../spec/SPEC-platform.md)
+Estado: **aprobado, fases 1 y 2 hechas** (2026-12-24)
+Spec de origen: [spec/SPEC-identity.md](../spec/SPEC-identity.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
 ## Resumen
 
-Dejar la base lista para el resto de módulos: una app mínima que arranca, controles de
-calidad automáticos, Supabase en local, CI y un primer despliegue. No hay funcionalidad
-de producto.
+Entrar en la app con Google o con un código por email, seguir dentro al volver y no perder el
+destino si se llegaba desde un enlace. Primero se construye y se prueba todo en local. La nube
+llega al final, cuando el código ya funciona.
 
 ## Cambios respecto al spec aprobado
 
-El spec fijó versiones sin consultarlas. Las reales (npm y winget, 2026-12-23) son otras.
-Al aprobar este plan se aprueban estos cambios, y la tarea 1 los pasa al spec.
-
-| Pieza | Spec | Propuesta | Motivo |
+| Tema | Spec | Propuesta | Motivo |
 |---|---|---|---|
-| Node.js | 22 | **24** | Node 22 deja de tener soporte en abril de 2027 y Node 24 en abril de 2028. El comando del spec (`OpenJS.NodeJS.LTS`) instalaría hoy la 26, no la 22 |
-| Vite | 7 | **8** | Versión actual. `@vitejs/plugin-react` 6 exige Vite 8 |
-| TypeScript | 5.9 | **6.0** | La última es la 7.1, pero `typescript-eslint` solo admite versiones anteriores a la 6.1 |
-| ESLint | 9 | **10** | Versión actual, compatible con todos los plugins elegidos |
-| Vitest | 3 | **5** | Versión actual. `jest-dom` 8 exige Vitest 5 |
-| Paquetes de apoyo | no citados | `@testing-library/dom`, `@types/react`, `@types/react-dom`, `@types/node`, `globals` | Los necesitan las herramientas ya aprobadas. Solo se usan en desarrollo |
+| CI | Un job nuevo con Supabase | El job de E2E que ya existe levanta Supabase | La app ya no arranca sin Supabase, así que todos los E2E lo necesitan. Un segundo job repetiría la instalación |
 
 ## Decisiones técnicas
 
-- **Rama `feat/platform`**, con un commit por tarea. `main` no se toca hasta el merge.
-- **Finales de línea LF** con `.gitattributes`. En Windows git puede convertirlos a CRLF, y
-  entonces `format:check` daría un resultado en tu PC y otro en CI.
-- **Lo arriesgado va pronto.** Supabase en local depende de Docker, así que se prueba antes
-  que Playwright y CI.
-- **La CI ejecuta los mismos comandos npm que tú en local.** Si `npm run check` pasa aquí,
-  debería pasar allí.
+- **Rama `feat/identity`**, con un commit por tarea.
+- **Los tokens no viajan en la dirección.** Se usa el flujo PKCE: Google devuelve un código de un
+  solo uso que la app canjea por la sesión.
+- **El destino se guarda en `sessionStorage`**, no en la dirección de vuelta. Así la lista de
+  direcciones permitidas en Supabase puede ser exacta, como recomienda su documentación.
+- **Las pantallas no hablan con Supabase directamente**, sino con unas pocas funciones de
+  `features/identity`. Los tests las sustituyen sin tocar la red.
+- **Local igual que la nube.** En la nube, quien entra por primera vez recibe la plantilla "Confirm
+  sign up" y no la de "Magic link". Se activa la confirmación también en local para probar las dos.
+- **El servidor comprueba, la app solo enseña.** Proteger rutas evita pantallas vacías, pero lo que
+  protege los datos es la RLS, que llega con las tablas en `groups`.
 
 ## Orden y dependencias
 
 ```
-T1 Node 24 y rama
- └─ T2 App mínima
-     ├─ T3 Vitest y pantalla de bienvenida
-     │   └─ T4 ESLint, Prettier y `check`
-     │       └─ T6 Playwright
-     │           └─ T7 Workflow de CI
-     └─ T5 Supabase en local
-T7 + T5 ─ T8 README y .env.example ─ T9 Push y PR ─ T10 Vercel
+T1 Colores y fuentes ─────────────┐
+T2 Supabase local, cliente y email ┴─ T3 Sesión y rutas ─ T4 Entrar con código
+                                                            ├─ T5 E2E y CI
+                                                            ├─ T6 Entrar con Google
+                                                            └─ T7 Sin conexión
+T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 ```
 
 ## Lista de tareas
 
 ### Fase 1: Base
-- [x] T1: Actualizar Node y preparar la rama
-- [x] T2: App mínima con Vite, React y TypeScript
-- [x] T3: Vitest y pantalla de bienvenida con Tailwind
+- [x] T1: Colores y fuentes de Pachanga
+- [x] T2: Cliente de Supabase y email con código en local
+- [x] T3: Sesión, rutas protegidas y destino
 
-**Control A:** la app se ve en el navegador, y los tests y el build pasan.
+**Control A:** en local llega un email con 6 cifras y una ruta interior sin sesión lleva a "Entrar".
 
-### Fase 2: Calidad y base de datos
-- [x] T4: ESLint, Prettier y comando `check`
-- [x] T5: Supabase en local
-- [x] T6: Playwright en viewport móvil
+### Fase 2: Entrar
+- [x] T4: Entrar con código
+- [x] T5: E2E del acceso y CI
+- [x] T6: Entrar con Google
+- [x] T7: Sin conexión
 
-**Control B:** `npm ci`, `check` y E2E pasan en un clon limpio, y Studio abre.
+**Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 3: Publicación
-- [x] T7: Workflow de CI
-- [x] T8: README y `.env.example`
-- [x] T9: Push y PR (**pide permiso**)
-- [x] T10: Vercel (**pide permiso** y tu login)
+- [ ] T8: Push y PR (pide permiso)
+- [ ] T9: Cuentas en la nube (las creas tú, con guía)
+- [ ] T10: Prueba con móviles reales y merge (pide permiso)
 
-**Control final:** se cumplen todos los criterios de éxito del spec.
+## Qué necesito de ti
+
+| Cuándo | Qué |
+|---|---|
+| Antes de T2 | Docker Desktop abierto |
+| Control B | Ver las pantallas en local y decir si te gustan |
+| T9 | Crear el Gmail de la app, el proyecto de Google Cloud y el de Supabase. Las contraseñas y las claves secretas las escribes tú |
+| T10 | Un Android y un iPhone, y una persona que no esté en tu equipo de Supabase |
 
 ## Riesgos
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Node 24 sustituye al Node 20 de todo el PC | Medio | Comprobar antes si tienes otros proyectos que necesiten Node 20. Se puede volver con `winget install -e --id OpenJS.NodeJS.20` |
-| Docker está instalado, pero el motor está parado | Medio | Arrancar Docker Desktop antes de T5. La primera descarga de imágenes es grande |
-| La CLI de Supabase va por la versión 3 y sus comandos pueden haber cambiado | Bajo | Comprobar `--help` en T5 y corregir el spec si difieren |
-| CI falla por diferencias entre Windows y Linux | Bajo | LF forzado, `npm ci` con lock y la misma versión de Node (`.nvmrc`) |
-| Subir algo privado al repo | Alto | Revisar el diff completo antes de T9. `.env` está ignorado |
+| Google no deja entrar dentro del navegador de WhatsApp | Alto | Se prueba en T10 con los dos móviles. La alternativa es el código |
+| La web real se queda en blanco si se hace el merge sin las variables de Supabase | Alto | T9 va antes del merge, y se comprueba la web de prueba |
+| La pantalla de Google enseña la dirección de Supabase, no "Balón de Oro" | Medio | Es una consecuencia de no tener dominio propio. Avisar a los amigos. Se comprueba en T10 |
+| Google limita el acceso a usuarios de prueba mientras la app no esté publicada en su panel | Medio | Publicarla en T9. Solo se piden nombre y email |
+| Los códigos acaban en spam | Medio | Google es el botón principal y la pantalla del código recuerda mirar en spam |
+| En la nube los códigos pueden venir con 8 cifras | Bajo | Fijar 6 en T9, igual que en local |
+| Levantar Supabase alarga la CI | Bajo | Arrancar solo los servicios necesarios y medir el tiempo en T5 |
 
-## Lo que tendrás que hacer tú
+## Preguntas abiertas
 
-- Aceptar el aviso de permisos de Windows al instalar Node.
-- Abrir Docker Desktop si pide aceptar condiciones.
-- Iniciar sesión en Vercel en el navegador.
-- Dar permiso para el push y para el despliegue cuando lleguen.
+Ninguna.

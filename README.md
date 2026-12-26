@@ -3,8 +3,8 @@
 App para grupos de amigos que juegan al fútbol: registrar partidos, votar al MVP y llevar
 el ranking anual que decide el Balón de Oro. Pensada para el móvil.
 
-> **Estado:** en construcción. Está lista la base técnica (módulo `platform`), y todavía no
-> hay funcionalidad de producto. Web: <https://balon-de-oro-two.vercel.app>
+> **Estado:** en construcción. Están la base técnica y el acceso con Google o con un código por
+> email. Los grupos y los partidos llegan en los próximos módulos. Web: <https://balon-de-oro-two.vercel.app>
 
 ## Tecnologías
 
@@ -14,16 +14,20 @@ GitHub Actions
 ## Requisitos
 
 - [Node.js 24](https://nodejs.org)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), solo para la base de datos local
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto, para tener Supabase en tu PC
 
 ## Puesta en marcha
 
 ```bash
 npm ci
+cp .env.example .env
+npm run db:start
 npm run dev
 ```
 
-La app se abre en `http://localhost:5173`.
+La app se abre en `http://localhost:5173`. Para entrar, escribe cualquier email y lee el código en el
+buzón de pruebas, `http://localhost:54324`: ningún correo sale de tu PC. El botón de Google no
+funciona en local, porque usa claves inventadas.
 
 ## Comandos
 
@@ -32,7 +36,7 @@ La app se abre en `http://localhost:5173`.
 | `npm run dev` | Servidor de desarrollo |
 | `npm run check` | Lint, formato, tipos, tests y build. Se ejecuta antes de cada commit |
 | `npm test` | Tests unitarios y de componentes (`npm run test:watch` los repite al guardar) |
-| `npm run test:e2e` | Tests en el navegador, en formato móvil |
+| `npm run test:e2e` | Tests en el navegador, en formato móvil. Necesita Supabase en local |
 | `npm run format` | Da formato al código |
 | `npm run db:start` / `db:stop` | Arranca o para Supabase en local. Panel en `http://localhost:54323` |
 | `npm run db:reset` | Recrea la base de datos local con las migraciones y los datos de prueba |
@@ -46,5 +50,5 @@ La primera ejecución de `npm run db:start` descarga varios GB de imágenes de D
 - [Mapa de módulos](spec/capability-map.md): qué se construye, en qué orden y con qué límites
 - [Modelo de datos](spec/data-model.md): tablas, porqué de cada decisión y limitaciones
 - [Guía de estilo](spec/design.md): colores, tipografía, cartas y pantallas aprobadas
-- [Spec de `platform`](spec/SPEC-platform.md)
+- Specs: [`platform`](spec/SPEC-platform.md) e [`identity`](spec/SPEC-identity.md)
 - [Plan](tasks/plan.md) y [tareas](tasks/todo.md) del módulo en curso

@@ -1,0 +1,42 @@
+-- Dos grupos y cinco personas para los tests. Se deshace solo: cada test acaba en rollback
+create extension if not exists pgtap with schema extensions;
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'admin-a@test.local'),
+  ('00000000-0000-0000-0000-00000000000b', 'miembro-a@test.local'),
+  ('00000000-0000-0000-0000-00000000000c', 'miembro-ab@test.local'),
+  ('00000000-0000-0000-0000-00000000000d', 'admin-b@test.local'),
+  ('00000000-0000-0000-0000-00000000000e', 'sin-grupo@test.local');
+
+insert into public.groups (id, name, created_by) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', 'Grupo A', '00000000-0000-0000-0000-00000000000a'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', 'Grupo B', '00000000-0000-0000-0000-00000000000d');
+
+insert into public.group_admins (group_id, user_id) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d');
+
+insert into public.players (id, group_id, user_id, display_name, is_active) values
+  ('aaaaaaaa-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'Ana', true),
+  ('aaaaaaaa-0000-0000-0000-00000000000b', 'aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'Beto', true),
+  ('aaaaaaaa-0000-0000-0000-00000000000c', 'aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000c', 'Carla', true),
+  ('bbbbbbbb-0000-0000-0000-00000000000c', 'bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000c', 'Carla', true),
+  ('bbbbbbbb-0000-0000-0000-00000000000d', 'bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000d', 'Diego', true);
+
+insert into public.group_invites (group_id, token, expires_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', 'token-a', now() + interval '7 days'),
+  ('bbbbbbbb-0000-0000-0000-000000000000', 'token-b', now() + interval '7 days');
+
+-- Actuar como una persona con sesión (por la última letra de su id) o como alguien sin sesión
+create function pg_temp.login(who text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('role', 'authenticated',
+    'sub', '00000000-0000-0000-0000-00000000000' || who)::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+create function pg_temp.anonymous() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('role', 'anon', true);
+end $$;

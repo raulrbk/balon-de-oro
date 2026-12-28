@@ -1,6 +1,6 @@
 # Plan de implementación: groups
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-28)
 Spec de origen: [spec/SPEC-groups.md](../spec/SPEC-groups.md)
 Detalle de cada tarea: [todo.md](todo.md)
 

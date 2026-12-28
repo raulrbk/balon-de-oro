@@ -96,7 +96,7 @@ explicación de qué se hizo y por qué.
 ### Control B
 - [x] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
 - [x] Revisión de seguridad de las migraciones.
-- [ ] Pruebas el recorrido en local y das el visto bueno.
+- [x] Pruebas el recorrido en local y das el visto bueno.
 
 ## Fase 3: Publicación
 
@@ -107,7 +107,7 @@ explicación de qué se hizo y por qué.
 - **Depende de:** Control B y tu permiso
 - **Archivos:** `README.md`
 
-### [ ] T11: Tablas en la nube (S) — pide permiso y tu login
+### [x] T11: Tablas en la nube (S) — pide permiso y tu login
 - **Aceptación:**
   - [x] Ves la lista de cambios antes de aplicarla, con `--dry-run`.
   - [x] Las tablas y funciones están en el proyecto `balon-de-oro`. `Balon_de_lata` no se toca.

@@ -64,7 +64,7 @@ T5 + T6 + T7 + T8 ─ T9 E2E ─ T10 PR ─ T11 Tablas en la nube ─ T12 Prueba
 
 ### Fase 3: Publicación
 - [x] T10: Push y PR (pide permiso)
-- [ ] T11: Tablas en la nube (pide permiso y tu login en Supabase)
+- [x] T11: Tablas en la nube (pide permiso y tu login en Supabase)
 - [ ] T12: Prueba con WhatsApp y merge (pide permiso)
 
 ## Qué necesito de ti

@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router'
 import { ButtonLink, Page } from '../../shared/ui/controls'
 import AccountFooter from './AccountFooter'
+import { readLastGroup } from './lastGroup'
 import { useGroups } from './queries'
 import QueryState from './QueryState'
 
@@ -8,8 +9,9 @@ export default function HomePage() {
   const groups = useGroups()
   if (!groups.data) return <QueryState query={groups} />
 
-  const [first] = groups.data
-  if (first) return <Navigate to={`/g/${first.id}`} replace />
+  const last = readLastGroup()
+  const open = groups.data.find((group) => group.id === last) ?? groups.data[0]
+  if (open) return <Navigate to={`/g/${open.id}`} replace />
 
   return (
     <Page>

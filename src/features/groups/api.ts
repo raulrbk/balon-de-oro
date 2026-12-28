@@ -44,6 +44,10 @@ export interface GroupsApi {
   revokeInvite: (groupId: string) => Promise<void>
   previewInvite: (token: string) => Promise<InvitePreview>
   joinGroup: (token: string, myName: string) => Promise<string>
+  renameGroup: (groupId: string, name: string) => Promise<void>
+  setAdmin: (memberId: string, isAdmin: boolean) => Promise<void>
+  removeMember: (memberId: string) => Promise<void>
+  readmitMember: (memberId: string) => Promise<void>
 }
 
 interface Result<T> {
@@ -123,5 +127,21 @@ export function createGroupsApi(client: AppClient): GroupsApi {
 
     joinGroup: (token, myName) =>
       unwrap(client.rpc('join_group', { invite_token: token, member_name: myName })),
+
+    renameGroup: async (groupId, name) => {
+      await unwrap(client.rpc('rename_group', { target_group: groupId, new_name: name }))
+    },
+
+    setAdmin: async (memberId, isAdmin) => {
+      await unwrap(client.rpc('set_group_admin', { target_player: memberId, make_admin: isAdmin }))
+    },
+
+    removeMember: async (memberId) => {
+      await unwrap(client.rpc('remove_member', { target_player: memberId }))
+    },
+
+    readmitMember: async (memberId) => {
+      await unwrap(client.rpc('readmit_member', { target_player: memberId }))
+    },
   }
 }

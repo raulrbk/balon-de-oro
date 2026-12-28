@@ -6,6 +6,9 @@ const DATABASE_KEYS = {
   not_admin: 'notAllowed',
   invite_invalid: 'inviteInvalid',
   removed: 'removed',
+  last_admin: 'lastAdmin',
+  not_a_member: 'notAMember',
+  cannot_remove_self: 'cannotRemoveSelf',
 } as const
 
 export type GroupProblem =
@@ -18,6 +21,9 @@ export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
   nameTaken: 'Ya hay alguien con ese nombre en el grupo. Añade tu apellido o usa tu apodo.',
   inviteInvalid: 'Este enlace ya no sirve. Pide uno nuevo a quien te invitó.',
   removed: 'Un admin te sacó de este grupo. Habla con él para que te readmita.',
+  lastAdmin: 'Eres el único admin. Nombra antes a otro admin.',
+  notAMember: 'Esta persona ya no está en el grupo. Readmítela primero.',
+  cannotRemoveSelf: 'No puedes expulsarte a ti mismo.',
   notAllowed: 'No tienes permiso para hacer esto. Pídeselo a un admin del grupo.',
   offline: 'No hay conexión. Comprueba tu red y prueba otra vez.',
   unknown: 'Algo ha fallado por nuestra parte. Prueba otra vez en un momento.',

@@ -34,5 +34,9 @@ export function fakeGroups(groups: Group[] = []) {
       Promise.resolve({ name: 'Los del jueves', status: 'invited', groupId: null }),
     ),
     joinGroup: vi.fn<GroupsApi['joinGroup']>(() => Promise.resolve('g1')),
+    renameGroup: vi.fn<GroupsApi['renameGroup']>(() => Promise.resolve()),
+    setAdmin: vi.fn<GroupsApi['setAdmin']>(() => Promise.resolve()),
+    removeMember: vi.fn<GroupsApi['removeMember']>(() => Promise.resolve()),
+    readmitMember: vi.fn<GroupsApi['readmitMember']>(() => Promise.resolve()),
   } satisfies GroupsApi
 }

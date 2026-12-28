@@ -133,8 +133,12 @@ export type Database = {
           status: string
         }[]
       }
+      readmit_member: { Args: { target_player: string }; Returns: undefined }
+      remove_member: { Args: { target_player: string }; Returns: undefined }
+      rename_group: { Args: { new_name: string; target_group: string }; Returns: undefined }
       renew_invite: { Args: { target_group: string }; Returns: string }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
+      set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

@@ -1,4 +1,4 @@
-import { Page } from '../../shared/ui/controls'
+import { ButtonLink, Page } from '../../shared/ui/controls'
 import AccountFooter from './AccountFooter'
 import { useOpenGroup } from './groupContext'
 import InvitePanel from './InvitePanel'
@@ -32,6 +32,16 @@ export default function GroupPage() {
           ))}
         </ul>
       </section>
+      <div className="flex flex-col gap-2">
+        {me?.isAdmin && (
+          <ButtonLink variant="secondary" to={`/g/${group.id}/ajustes`}>
+            Ajustes
+          </ButtonLink>
+        )}
+        <ButtonLink variant="link" to="/grupos/nuevo">
+          Crear otro grupo
+        </ButtonLink>
+      </div>
       <AccountFooter />
     </Page>
   )

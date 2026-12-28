@@ -8,6 +8,7 @@ import HomePage from '../features/groups/HomePage'
 import JoinPage from '../features/groups/JoinPage'
 import NewGroupPage from '../features/groups/NewGroupPage'
 import { GroupsContext } from '../features/groups/queries'
+import SettingsPage from '../features/groups/SettingsPage'
 import type { AuthApi } from '../features/identity/auth'
 import { readDestination } from '../features/identity/destination'
 import { AuthContext, useSession } from '../features/identity/session'
@@ -52,6 +53,7 @@ export default function App({ auth, groups }: { auth: AuthApi; groups: GroupsApi
               <Route path="/unirse/:token" element={<JoinPage />} />
               <Route path="/g/:groupId" element={<GroupLayout />}>
                 <Route index element={<GroupPage />} />
+                <Route path="ajustes" element={<SettingsPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

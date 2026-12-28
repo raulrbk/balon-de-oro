@@ -1,6 +1,5 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { SESSION_STORAGE_KEY } from '../../shared/lib/supabase'
+import { SESSION_STORAGE_KEY, type AppClient } from '../../shared/lib/supabase'
 import { createAuth } from './auth'
 import { toProblem } from './problems'
 
@@ -17,7 +16,7 @@ function fakeClient() {
     signInWithOAuth: vi.fn(() => Promise.resolve({ error: null })),
   }
   return {
-    client: { auth } as unknown as SupabaseClient,
+    client: { auth } as unknown as AppClient,
     auth,
     emit: (...args: Parameters<Listener>) => emit(...args),
   }

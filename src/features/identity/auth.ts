@@ -1,5 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
-import { SESSION_STORAGE_KEY } from '../../shared/lib/supabase'
+import { SESSION_STORAGE_KEY, type AppClient } from '../../shared/lib/supabase'
 import { clearPendingCode } from './pendingCode'
 import { toProblem, type AuthProblem } from './problems'
 
@@ -38,7 +37,7 @@ function takeGoogleProblem(): AuthProblem | undefined {
   return error === 'access_denied' ? 'googleCancelled' : 'googleFailed'
 }
 
-export function createAuth(client: SupabaseClient): AuthApi {
+export function createAuth(client: AppClient): AuthApi {
   const listeners = new Set<() => void>()
   const returningFromGoogle = new URLSearchParams(location.search).has('code')
   let problem = takeGoogleProblem()

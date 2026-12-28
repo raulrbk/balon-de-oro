@@ -29,7 +29,7 @@ jobs:
       - run: npm run check
 
   e2e:
-    name: E2E en móvil
+    name: Base de datos y E2E en móvil
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,6 +42,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # La app no arranca sin Supabase. Se dejan fuera los servicios que los tests no usan
       - run: npx supabase start -x studio,postgres-meta,storage-api,imgproxy
+      - run: npm run db:test
+      # Si alguien cambia una tabla y no regenera los tipos, el código trabajaría con los antiguos
+      - name: Tipos de la base de datos al día
+        run: npm run db:types && git diff --exit-code src/shared/lib/database.types.ts
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

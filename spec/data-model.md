@@ -1,6 +1,6 @@
 # Modelo de datos — V1
 
-Estado: **aprobado (revisión 3)** (2026-12-23).
+Estado: **aprobado (revisión 4)** (2026-12-28).
 Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 
 ## Historial de decisiones del autor (2026-12-21)
@@ -19,6 +19,9 @@ Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 | R3 | Hay **suplentes** | `match_players.is_substitute`. Los suplentes no ocupan casilla |
 | R3 | Los equipos tienen **nombre**, por defecto "A" y "B" | `match_teams.name` |
 | R3 | Las cartas de la alineación muestran foto, nombre o apodo y posición | `players.avatar_url` y `players.preferred_position`. Las cartas con medias siguen en la V2 |
+| R4 | Se invita con un **enlace de WhatsApp** que caduca a los 7 días. Solo lo hacen los admins | Tabla `group_invites`, con un enlace vivo por grupo |
+| R4 | Estar en un grupo es tener una ficha en él | `players` la crea `groups` con lo básico, y `roster` la amplía |
+| R4 | Máximo de **5 grupos creados** por cuenta | Lo comprueba `create_group` |
 
 ## Diagrama
 
@@ -28,6 +31,7 @@ erDiagram
     AUTH_USERS ||--o{ GROUP_ADMINS : "administra"
     GROUPS ||--|{ GROUP_ADMINS : "tiene"
     GROUPS ||--o{ PLAYERS : "plantilla"
+    GROUPS ||--o| GROUP_INVITES : "enlace vivo"
     GROUPS ||--o{ SEASONS : "temporadas"
     SEASONS ||--o{ MATCHES : "contiene"
     MATCHES ||--|{ MATCH_TEAMS : "2 equipos"
@@ -42,6 +46,13 @@ erDiagram
         uuid created_by FK }
     GROUP_ADMINS { uuid group_id PK,FK
         uuid user_id PK,FK }
+    GROUP_INVITES {
+        uuid group_id PK,FK
+        text token "único, 128 bits"
+        timestamptz expires_at "7 días"
+        uuid created_by FK
+        timestamptz created_at
+    }
     PLAYERS {
         uuid id PK
         uuid group_id FK
@@ -168,7 +179,8 @@ migrar los partidos existentes.
 | `auth.users` | identity | La gestiona Supabase | El login, las sesiones y los tokens ya están resueltos y auditados |
 | `groups` | groups | Es el "inquilino" del que cuelga todo | Varios grupos en la misma app sin verse entre sí |
 | `group_admins` | groups | Tabla aparte, no una columna `role` en `players` | Un jugador edita su propio perfil. Con el rol en su fila podría hacerse admin él mismo |
-| `players` | roster | Una fila por **persona y grupo**, con `user_id` opcional | Permite invitados sin cuenta. Una cuenta puede estar en varios grupos con estadísticas separadas |
+| `group_invites` | groups | Una fila por grupo, no un historial | Renovar sustituye y anular borra: no queda un enlace antiguo vivo por descuido. Solo la leen los admins |
+| `players` | groups (base) y roster (resto) | Una fila por **persona y grupo**, con `user_id` opcional | Permite invitados sin cuenta. Una cuenta puede estar en varios grupos con estadísticas separadas |
 | `players.email` | roster | Único dentro del grupo, en minúsculas | Al entrar, la cuenta se vincula con todas sus fichas, en cualquier grupo |
 | `players.preferred_position` | roster | Opcional, por líneas | En la alineación se sugiere colocar al jugador en su posición natural |
 | `players.is_active` | roster | Dar de baja en lugar de borrar | Borrar rompería el historial. La baja lo oculta de las alineaciones nuevas |
@@ -215,6 +227,10 @@ migrar los partidos existentes.
   no es admin.
 - **D11. El email solo lo ven los admins del grupo y su dueño.** El resto de miembros lee la
   plantilla sin esa columna.
+- **D12. Las escrituras pasan por funciones**, sin `insert`, `update` ni `delete` directo desde la
+  app. Cada función comprueba quién la llama. Las tablas solo se leen, con RLS.
+- **D13. Una persona expulsada conserva su ficha de baja.** Deja de ver el grupo y no puede volver
+  con el enlace: la readmite un admin. Así no se rompe el historial.
 
 ## Supuestos confirmados por el autor (2026-12-23)
 
@@ -253,5 +269,6 @@ El seed de pruebas crea **dos grupos** con admin, miembros, un invitado, un part
 | El anonimato es **a nivel de app** | Quien tenga acceso al panel de Supabase puede ver los votos | Criptografía. No compensa para grupos de amigos |
 | Cambiar los pesos es **retroactivo** | Se recalcula toda la temporada | Guardar los pesos en cada partido |
 | **Sin historial de correcciones** | Corregir un resultado no deja rastro ni reabre la votación | `audit_log` con un trigger |
-| **No hay superadmin** y **cualquiera crea grupos** | Hay que moderar desde el panel de Supabase, con riesgo de spam si la app se hace pública | Rol de plataforma y límite de grupos por usuario |
+| **No hay superadmin** y **cualquiera crea grupos**, hasta 5 por cuenta | Hay que moderar desde el panel de Supabase | Rol de plataforma |
+| Quien tenga el **enlace de invitación** puede entrar | Si se reenvía fuera del grupo, entra un desconocido | Caduca, se anula y se expulsa. Se podría exigir la aprobación de un admin |
 | El voto MVP **no se corrige** | Un voto equivocado se queda así. Es una decisión del autor | Una política `update` mientras la votación esté abierta |

@@ -1,8 +1,8 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import type { PendingCode } from './pendingCode'
-import type { AuthProblem } from './problems'
+import { PROBLEM_MESSAGES, type AuthProblem } from './problems'
 import { useAuth } from './session'
-import { Button, Problem, TextField } from './ui'
+import { Button, Alert, TextField } from '../../shared/ui/controls'
 
 const RESEND_AFTER_SECONDS = 60
 const CODE_LENGTH = 6
@@ -71,7 +71,7 @@ export default function CodeStep({ pending, onSent, onChangeEmail }: Props) {
         problem={problem === 'wrongCode' || problem === 'incompleteCode'}
         className="font-display text-3xl font-bold tracking-[0.3em]"
       />
-      <Problem id="codigo-problema" problem={problem} />
+      <Alert id="codigo-problema">{problem && PROBLEM_MESSAGES[problem]}</Alert>
       <Button type="submit" variant="primary" disabled={busy}>
         {busy ? 'Un momento…' : 'Entrar'}
       </Button>

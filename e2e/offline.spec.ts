@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { newEmail, signIn } from './helpers'
 
 const SESSION_KEY = 'balon-de-oro-sesion'
-const inside = 'Ya estás dentro'
+const inside = 'Aún no estás en ningún grupo'
 
 /** Adelanta el reloj de la página a saltos hasta que ocurre lo que se espera */
 async function runClockUntil(page: Page, event: Promise<unknown>) {
@@ -38,13 +38,15 @@ test('sin red y con el token caducado se sigue dentro, y al volver se renueva so
   // Reloj de mentira: Supabase reintenta durante unos 30 s antes de rendirse
   await page.clock.install()
   await page.reload()
-  await expect(page.getByRole('heading', { name: inside })).toBeVisible()
+  await expect(page.getByText('Cargando…')).toBeVisible()
 
   const gaveUp = page.waitForEvent('console', (message) =>
     message.text().includes('AuthRetryableFetchError'),
   )
   await runClockUntil(page, gaveUp)
-  await expect(page.getByRole('heading', { name: inside })).toBeVisible()
+  // No se echa a nadie ni se habla de permisos: se dice que es cosa de la red
+  await expect(page.getByRole('alert')).toContainText('comprobar tu sesión')
+  await expect(page).toHaveURL('/')
 
   await page.unroute('**/auth/v1/**')
   await runClockUntil(
@@ -52,6 +54,7 @@ test('sin red y con el token caducado se sigue dentro, y al volver se renueva so
     page.waitForResponse((response) => response.url().includes('grant_type=refresh_token')),
   )
   await expect.poll(() => page.evaluate(hasFreshToken, SESSION_KEY)).toBe(true)
+  // La pantalla se recupera sola, sin tocar "Reintentar"
   await expect(page.getByRole('heading', { name: inside })).toBeVisible()
 })
 

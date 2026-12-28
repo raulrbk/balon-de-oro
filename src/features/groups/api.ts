@@ -1,0 +1,147 @@
+import type { AppClient } from '../../shared/lib/supabase'
+import { toGroupError } from './problems'
+
+export interface GroupSummary {
+  id: string
+  name: string
+}
+
+export interface Member {
+  id: string
+  /** null = ficha sin cuenta */
+  userId: string | null
+  name: string
+  isAdmin: boolean
+  isActive: boolean
+}
+
+export interface Group extends GroupSummary {
+  members: Member[]
+}
+
+export interface Invite {
+  token: string
+  expiresAt: string
+}
+
+export interface InvitePreview {
+  name: string
+  status: 'invited' | 'member' | 'removed'
+  /** Solo si ya estás dentro */
+  groupId: string | null
+}
+
+/** Todo lo que las pantallas pueden pedir sobre grupos. Si algo falla, lanza un `GroupError` */
+export interface GroupsApi {
+  listGroups: () => Promise<GroupSummary[]>
+  /** `null` si no existe o no es tuyo: la base de datos no distingue los dos casos */
+  getGroup: (id: string) => Promise<Group | null>
+  createGroup: (name: string, myName: string) => Promise<string>
+  /** El enlace vivo, o `null` si no hay o ha caducado. Solo para admins */
+  getInvite: (groupId: string) => Promise<Invite | null>
+  /** Crea un enlace. El anterior, si lo había, deja de servir */
+  renewInvite: (groupId: string) => Promise<void>
+  revokeInvite: (groupId: string) => Promise<void>
+  previewInvite: (token: string) => Promise<InvitePreview>
+  joinGroup: (token: string, myName: string) => Promise<string>
+  renameGroup: (groupId: string, name: string) => Promise<void>
+  setAdmin: (memberId: string, isAdmin: boolean) => Promise<void>
+  removeMember: (memberId: string) => Promise<void>
+  readmitMember: (memberId: string) => Promise<void>
+}
+
+interface Result<T> {
+  data: T
+  error: { code: string; message: string } | null
+}
+
+async function unwrap<T>(request: PromiseLike<Result<T>>): Promise<NonNullable<T>> {
+  const { data, error } = await request
+  if (error) throw toGroupError(error)
+  return data!
+}
+
+const IS_UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+export function createGroupsApi(client: AppClient): GroupsApi {
+  return {
+    // Sin filtro: la base de datos ya devuelve solo los grupos de quien pregunta
+    listGroups: () => unwrap(client.from('groups').select('id, name').order('name')),
+
+    getGroup: async (id) => {
+      if (!IS_UUID.test(id)) return null
+      const { data, error } = await client
+        .from('groups')
+        .select('id, name, players (id, user_id, display_name, is_active), group_admins (user_id)')
+        .eq('id', id)
+        .maybeSingle()
+      if (error) throw toGroupError(error)
+      if (!data) return null
+
+      const admins = new Set(data.group_admins.map((admin) => admin.user_id))
+      return {
+        id: data.id,
+        name: data.name,
+        members: data.players
+          .map((player) => ({
+            id: player.id,
+            userId: player.user_id,
+            name: player.display_name,
+            isAdmin: player.user_id !== null && admins.has(player.user_id),
+            isActive: player.is_active,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+      }
+    },
+
+    createGroup: (name, myName) =>
+      unwrap(client.rpc('create_group', { group_name: name, member_name: myName })),
+
+    getInvite: async (groupId) => {
+      const { data, error } = await client
+        .from('group_invites')
+        .select('token, expires_at')
+        .eq('group_id', groupId)
+        .maybeSingle()
+      if (error) throw toGroupError(error)
+      if (!data || new Date(data.expires_at) <= new Date()) return null
+      return { token: data.token, expiresAt: data.expires_at }
+    },
+
+    renewInvite: async (groupId) => {
+      await unwrap(client.rpc('renew_invite', { target_group: groupId }))
+    },
+
+    revokeInvite: async (groupId) => {
+      await unwrap(client.rpc('revoke_invite', { target_group: groupId }))
+    },
+
+    previewInvite: async (token) => {
+      const row = await unwrap(client.rpc('preview_invite', { invite_token: token }).single())
+      return {
+        name: row.group_name,
+        status: row.status as InvitePreview['status'],
+        groupId: row.group_id,
+      }
+    },
+
+    joinGroup: (token, myName) =>
+      unwrap(client.rpc('join_group', { invite_token: token, member_name: myName })),
+
+    renameGroup: async (groupId, name) => {
+      await unwrap(client.rpc('rename_group', { target_group: groupId, new_name: name }))
+    },
+
+    setAdmin: async (memberId, isAdmin) => {
+      await unwrap(client.rpc('set_group_admin', { target_player: memberId, make_admin: isAdmin }))
+    },
+
+    removeMember: async (memberId) => {
+      await unwrap(client.rpc('remove_member', { target_player: memberId }))
+    },
+
+    readmitMember: async (memberId) => {
+      await unwrap(client.rpc('readmit_member', { target_player: memberId }))
+    },
+  }
+}

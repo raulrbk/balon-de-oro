@@ -7,6 +7,7 @@ import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-700.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import App from './app/App'
+import { createGroupsApi } from './features/groups/api'
 import { createAuth } from './features/identity/auth'
 import './index.css'
 import { createSupabaseClient } from './shared/lib/supabase'
@@ -15,11 +16,13 @@ const root = document.getElementById('root')
 if (!root) throw new Error('Falta el elemento #root en index.html')
 
 try {
-  const auth = createAuth(createSupabaseClient(import.meta.env))
+  const client = createSupabaseClient(import.meta.env)
+  const auth = createAuth(client)
+  const groups = createGroupsApi(client)
   createRoot(root).render(
     <StrictMode>
       <BrowserRouter>
-        <App auth={auth} />
+        <App auth={auth} groups={groups} />
       </BrowserRouter>
     </StrictMode>,
   )

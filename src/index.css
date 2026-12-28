@@ -26,6 +26,11 @@ body {
   @apply bg-cesped font-sans font-medium text-white antialiased;
 }
 
+/* La pantalla ocupa siempre todo el alto, y su contenido decide cómo repartirse */
+#root {
+  @apply flex min-h-dvh flex-col;
+}
+
 h1,
 h2 {
   @apply font-display font-bold;

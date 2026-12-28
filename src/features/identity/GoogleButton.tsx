@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { AuthProblem } from './problems'
+import { PROBLEM_MESSAGES, type AuthProblem } from './problems'
 import { useAuth, useSession } from './session'
-import { Button, Problem } from './ui'
+import { Button, Alert } from '../../shared/ui/controls'
 
 /** La "G" con sus colores oficiales, como pide la guía de marca de Google */
 function GoogleLogo() {
@@ -41,7 +41,7 @@ export default function GoogleButton() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Problem problem={problem} />
+      <Alert>{problem && PROBLEM_MESSAGES[problem]}</Alert>
       <Button variant="primary" onClick={() => void start()}>
         <GoogleLogo />
         Entrar con Google

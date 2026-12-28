@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
-import type { AuthProblem } from './problems'
+import { PROBLEM_MESSAGES, type AuthProblem } from './problems'
 import { useAuth } from './session'
-import { Button, Problem, TextField } from './ui'
+import { Button, Alert, TextField } from '../../shared/ui/controls'
 
 const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -41,7 +41,7 @@ export default function EmailStep({ initialEmail, onSent }: Props) {
         onChange={(event) => setEmail(event.target.value)}
         problem={problem === 'invalidEmail'}
       />
-      <Problem id="email-problema" problem={problem} />
+      <Alert id="email-problema">{problem && PROBLEM_MESSAGES[problem]}</Alert>
       <Button type="submit" variant="secondary" disabled={sending}>
         {sending ? 'Enviando…' : 'Enviar código'}
       </Button>

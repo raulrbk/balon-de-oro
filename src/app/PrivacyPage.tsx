@@ -25,6 +25,7 @@ export default function PrivacyPage() {
       <Section title="Qué guardamos">
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>Tu email y las fechas en que entras.</li>
+          <li>El nombre que escribes en cada grupo, en qué grupos estás y si eres admin.</li>
           <li>
             Si entras con Google, también el nombre y la foto de tu cuenta, que Google nos envía. No
             vemos tu contraseña ni tus correos.
@@ -43,6 +44,13 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="Quién lo ve">
+        <p>
+          Tu nombre lo ven las personas de tus grupos, y nadie más. Tu email no se enseña a los
+          demás. Quien tenga un enlace de invitación solo ve el nombre del grupo hasta que se une.
+        </p>
+      </Section>
+
       <Section title="Quién interviene">
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>Supabase guarda las cuentas en servidores de Fráncfort, en Alemania.</li>
@@ -57,8 +65,8 @@ export default function PrivacyPage() {
 
       <Section title="Cuánto tiempo y cómo borrarlo">
         <p>
-          Guardamos tu cuenta hasta que nos pidas borrarla. Para ver, corregir o borrar tus datos,
-          escribe a{' '}
+          Guardamos tu cuenta hasta que nos pidas borrarla. Si sales de un grupo, tu nombre se queda
+          en su historial. Para ver, corregir o borrar tus datos, escribe a{' '}
           <a href={`mailto:${CONTACT}`} className="font-bold underline underline-offset-4">
             {CONTACT}
           </a>

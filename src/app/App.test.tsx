@@ -59,6 +59,12 @@ test('la política de privacidad se lee sin entrar', () => {
   )
 })
 
+test('la política de privacidad cuenta qué se guarda de los grupos y quién lo ve', () => {
+  renderApp('/privacidad', { status: 'signedOut' })
+  expect(screen.getByText(/en qué grupos estás/)).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Quién lo ve' })).toBeVisible()
+})
+
 test('desde la pantalla de entrar se llega a la política de privacidad y se vuelve', async () => {
   renderApp('/entrar', { status: 'signedOut' })
   await userEvent.click(screen.getByRole('link', { name: 'Privacidad' }))

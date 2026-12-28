@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test } from 'vitest'
 import { fakeGroups, jueves } from '../../test/fakeGroups'
@@ -68,6 +68,16 @@ test('al llegar al límite de grupos lo explica', async () => {
   await userEvent.type(await field('Tu nombre'), 'Dani')
   await click('button', 'Crear grupo')
   expect(await screen.findByRole('alert')).toHaveTextContent('Ya has creado 5 grupos')
+})
+
+test('si la sesión se recupera sola, la pantalla también', async () => {
+  const groups = fakeGroups([jueves])
+  groups.getGroup.mockRejectedValueOnce(new GroupError('noSession', '42501'))
+  const { set } = renderApp('/g/g1', signedIn, groups)
+  expect(await screen.findByRole('alert')).toHaveTextContent('comprobar tu sesión')
+
+  act(() => set({ ...signedIn }))
+  expect(await screen.findByRole('heading', { name: 'Los del jueves' })).toBeVisible()
 })
 
 test('si falla la carga, deja reintentar', async () => {

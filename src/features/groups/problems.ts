@@ -11,8 +11,15 @@ const DATABASE_KEYS = {
   cannot_remove_self: 'cannotRemoveSelf',
 } as const
 
+/**
+ * Con sesión, todo el mundo tiene permiso para llamar a la base de datos, y es ella la que contesta
+ * `not_admin`. Así que estos códigos solo salen cuando la petición va sin sesión: pasa con mala
+ * cobertura, si el token ha caducado y no se ha podido renovar.
+ */
+const NO_SESSION_CODES = ['42501', 'PGRST301', 'PGRST303']
+
 export type GroupProblem =
-  (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS] | 'offline' | 'unknown'
+  (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS] | 'noSession' | 'offline' | 'unknown'
 
 /** Cada mensaje dice qué ha pasado y qué hacer */
 export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
@@ -25,6 +32,7 @@ export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
   notAMember: 'Esta persona ya no está en el grupo. Readmítela primero.',
   cannotRemoveSelf: 'No puedes expulsarte a ti mismo.',
   notAllowed: 'No tienes permiso para hacer esto. Pídeselo a un admin del grupo.',
+  noSession: 'No hemos podido comprobar tu sesión. Comprueba tu red y prueba otra vez.',
   offline: 'No hay conexión. Comprueba tu red y prueba otra vez.',
   unknown: 'Algo ha fallado por nuestra parte. Prueba otra vez en un momento.',
 }
@@ -45,7 +53,7 @@ export function toGroupError({ code, message }: { code: string; message: string 
   const known = (DATABASE_KEYS as Record<string, GroupProblem>)[message]
   if (known) return new GroupError(known, code)
   if (!code) return new GroupError('offline')
-  if (code === '42501') return new GroupError('notAllowed', code)
+  if (NO_SESSION_CODES.includes(code)) return new GroupError('noSession', code)
   return new GroupError('unknown', code)
 }
 

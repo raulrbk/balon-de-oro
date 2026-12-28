@@ -8,7 +8,8 @@ test.each([
   [{ code: 'P0001', message: 'invite_invalid' }, 'inviteInvalid'],
   [{ code: 'P0001', message: 'removed' }, 'removed'],
   [{ code: 'P0001', message: 'not_admin' }, 'notAllowed'],
-  [{ code: '42501', message: 'permission denied' }, 'notAllowed'],
+  [{ code: '42501', message: 'permission denied' }, 'noSession'],
+  [{ code: 'PGRST303', message: 'JWT expired' }, 'noSession'],
   [{ code: '', message: 'TypeError: Failed to fetch' }, 'offline'],
   [{ code: 'XX000', message: 'lo que sea' }, 'unknown'],
 ])('traduce %j a %s', (error, problem) => {

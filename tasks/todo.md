@@ -7,95 +7,95 @@ explicación de qué se hizo y por qué.
 
 ## Fase 1: Base
 
-### [ ] T1: Tablas, permisos y aislamiento (M)
+### [x] T1: Tablas, permisos y aislamiento (M)
 - **Aceptación:**
-  - [ ] Existen `groups`, `group_admins`, `players` y `group_invites`, con RLS y sus reglas.
-  - [ ] Miembro de A, admin de A, miembro de A y B, sin grupo y anónimo ven solo lo suyo.
-  - [ ] Nadie puede escribir directamente en ninguna tabla desde la API.
-  - [ ] Un miembro que no es admin no puede leer el enlace.
+  - [x] Existen `groups`, `group_admins`, `players` y `group_invites`, con RLS y sus reglas.
+  - [x] Miembro de A, admin de A, miembro de A y B, sin grupo y anónimo ven solo lo suyo.
+  - [x] Nadie puede escribir directamente en ninguna tabla desde la API.
+  - [x] Un miembro que no es admin no puede leer el enlace.
 - **Verificar:** tests pgTAP escritos antes que las reglas, y `npm run db:reset`.
 - **Depende de:** Docker Desktop abierto
 - **Archivos:** `supabase/migrations/*_groups.sql`, `supabase/seed.sql`, `supabase/tests/isolation.test.sql`
 
-### [ ] T2: Tipos generados, consultas y tests de base de datos en CI (M)
+### [x] T2: Tipos generados, consultas y tests de base de datos en CI (M)
 - **Aceptación:**
-  - [ ] `npm run db:types` genera los tipos, y el cliente de Supabase los usa.
-  - [ ] La CI falla si los tipos no están al día o si falla un test de base de datos.
-  - [ ] React Query está configurado y no repite sin sentido una consulta sin permiso.
+  - [x] `npm run db:types` genera los tipos, y el cliente de Supabase los usa.
+  - [x] La CI falla si los tipos no están al día o si falla un test de base de datos.
+  - [x] React Query está configurado y no repite sin sentido una consulta sin permiso.
 - **Verificar:** `npm run check` y provocar unos tipos desactualizados.
 - **Depende de:** T1
 - **Archivos:** `package.json`, `src/shared/lib/database.types.ts`, `src/shared/lib/supabase.ts`, `src/main.tsx`, `.github/workflows/ci.yml`
 
 ### Control A
-- [ ] Los intentos de cruzar de un grupo a otro fallan, también llamando a la API a mano.
+- [x] Los intentos de cruzar de un grupo a otro fallan, también llamando a la API a mano.
 
 ## Fase 2: Pantallas
 
-### [ ] T3: Crear un grupo (M)
+### [x] T3: Crear un grupo (M)
 - **Aceptación:**
-  - [ ] Se crean grupo, admin y ficha de una vez, o nada.
-  - [ ] El sexto grupo de una cuenta se rechaza con un mensaje claro.
-  - [ ] Tras crearlo se ve el grupo con sus miembros. Sin grupos, la portada explica qué hacer.
+  - [x] Se crean grupo, admin y ficha de una vez, o nada.
+  - [x] El sexto grupo de una cuenta se rechaza con un mensaje claro.
+  - [x] Tras crearlo se ve el grupo con sus miembros. Sin grupos, la portada explica qué hacer.
 - **Verificar:** pgTAP de la función y tests de las pantallas.
 - **Depende de:** T2
 - **Archivos:** `supabase/migrations/`, `supabase/tests/create_group.test.sql`, `src/features/groups/` (`NewGroupPage`, `GroupPage`, `api.ts`), `src/app/App.tsx`
 
-### [ ] T4: Invitar por WhatsApp (M)
+### [x] T4: Invitar por WhatsApp (M)
 - **Aceptación:**
-  - [ ] El botón abre WhatsApp con el mensaje y el enlace. "Copiar enlace" también funciona.
-  - [ ] Renovar anula el enlace anterior, y anular lo deja sin efecto.
-  - [ ] Solo un admin puede hacerlo.
+  - [x] El botón abre WhatsApp con el mensaje y el enlace. "Copiar enlace" también funciona.
+  - [x] Renovar anula el enlace anterior, y anular lo deja sin efecto.
+  - [x] Solo un admin puede hacerlo.
 - **Verificar:** pgTAP de las dos funciones y test del enlace bien escrito, con tildes y `&`.
 - **Depende de:** T3
 - **Archivos:** `supabase/migrations/`, `supabase/tests/invites.test.sql`, `src/features/groups/InviteButtons.tsx`
 
-### [ ] T5: Unirse con el enlace (M)
+### [x] T5: Unirse con el enlace (M)
 - **Aceptación:**
-  - [ ] La pantalla dice a qué grupo te invitan y trae tu nombre de Google, si lo hay.
-  - [ ] Un enlace caducado, anulado o inventado da el mismo mensaje.
-  - [ ] Si ya estás dentro, vas al grupo. Si el nombre está cogido, se explica.
+  - [x] La pantalla dice a qué grupo te invitan y trae tu nombre de Google, si lo hay.
+  - [x] Un enlace caducado, anulado o inventado da el mismo mensaje.
+  - [x] Si ya estás dentro, vas al grupo. Si el nombre está cogido, se explica.
 - **Verificar:** pgTAP de las dos funciones y tests de cada estado.
 - **Depende de:** T4
 - **Archivos:** `supabase/migrations/`, `supabase/tests/join.test.sql`, `src/features/groups/JoinPage.tsx`, `src/features/identity/auth.ts`
 
-### [ ] T6: Administrar el grupo (M)
+### [x] T6: Administrar el grupo (M)
 - **Aceptación:**
-  - [ ] Un admin cambia el nombre, nombra y quita admins, expulsa y readmite.
-  - [ ] El grupo nunca se queda sin admin y nadie se expulsa a sí mismo.
-  - [ ] Una persona expulsada deja de ver el grupo al momento y no vuelve con el enlace.
-  - [ ] Expulsar, anular el enlace y quitar un admin piden confirmación.
+  - [x] Un admin cambia el nombre, nombra y quita admins, expulsa y readmite.
+  - [x] El grupo nunca se queda sin admin y nadie se expulsa a sí mismo.
+  - [x] Una persona expulsada deja de ver el grupo al momento y no vuelve con el enlace.
+  - [x] Expulsar, anular el enlace y quitar un admin piden confirmación.
 - **Verificar:** pgTAP de cada función, con quien puede y con quien no, y tests de la pantalla.
 - **Depende de:** T5
 - **Archivos:** `supabase/migrations/`, `supabase/tests/admin.test.sql`, `src/features/groups/SettingsPage.tsx`
 
-### [ ] T7: Cambiar de grupo (S)
+### [x] T7: Cambiar de grupo (S)
 - **Aceptación:**
-  - [ ] Con dos grupos hay un selector en la cabecera. Con uno, no aparece.
-  - [ ] La portada abre el último grupo usado. Si ya no estás en él, abre otro.
+  - [x] Con dos grupos hay un selector en la cabecera. Con uno, no aparece.
+  - [x] La portada abre el último grupo usado. Si ya no estás en él, abre otro.
 - **Verificar:** tests de los tres casos.
 - **Depende de:** T5
 - **Archivos:** `src/features/groups/GroupSwitcher.tsx`, `src/features/groups/lastGroup.ts`, `src/app/App.tsx`
 
-### [ ] T8: Vista previa del enlace y privacidad (S)
+### [x] T8: Vista previa del enlace y privacidad (S)
 - **Aceptación:**
-  - [ ] El enlace enseña título, frase e imagen de la app, sin el nombre del grupo.
-  - [ ] La página de privacidad explica que se guardan el nombre y los grupos, y quién los ve.
+  - [x] El enlace enseña título, frase e imagen de la app, sin el nombre del grupo.
+  - [x] La página de privacidad explica que se guardan el nombre y los grupos, y quién los ve.
 - **Verificar:** etiquetas en el HTML publicado y lectura del texto.
 - **Depende de:** T3
 - **Archivos:** `index.html`, `public/vista-previa.png`, `src/app/PrivacyPage.tsx`
 
-### [ ] T9: E2E con varias personas (S)
+### [x] T9: E2E con varias personas (S)
 - **Aceptación:**
-  - [ ] Un admin crea un grupo e invita. Otra persona entra con el enlace y aparece en la lista.
-  - [ ] Una tercera, sin invitación, no ve el grupo ni con la dirección exacta.
-  - [ ] Una persona expulsada pierde el acceso.
+  - [x] Un admin crea un grupo e invita. Otra persona entra con el enlace y aparece en la lista.
+  - [x] Una tercera, sin invitación, no ve el grupo ni con la dirección exacta.
+  - [x] Una persona expulsada pierde el acceso.
 - **Verificar:** `npm run test:e2e`.
 - **Depende de:** T5, T6, T7 y T8
 - **Archivos:** `e2e/groups.spec.ts`, `e2e/helpers.ts`
 
 ### Control B
-- [ ] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
-- [ ] Revisión de seguridad de las migraciones.
+- [x] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
+- [x] Revisión de seguridad de las migraciones.
 - [ ] Pruebas el recorrido en local y das el visto bueno.
 
 ## Fase 3: Publicación

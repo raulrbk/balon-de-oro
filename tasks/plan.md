@@ -1,6 +1,6 @@
 # Plan de implementación: groups
 
-Estado: **aprobado** (2026-12-28)
+Estado: **aprobado, fases 1 y 2 hechas** (2026-12-28)
 Spec de origen: [spec/SPEC-groups.md](../spec/SPEC-groups.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -46,19 +46,19 @@ T5 + T6 + T7 + T8 ─ T9 E2E ─ T10 PR ─ T11 Tablas en la nube ─ T12 Prueba
 ## Lista de tareas
 
 ### Fase 1: Base
-- [ ] T1: Tablas, permisos y aislamiento
-- [ ] T2: Tipos generados, consultas y tests de base de datos en CI
+- [x] T1: Tablas, permisos y aislamiento
+- [x] T2: Tipos generados, consultas y tests de base de datos en CI
 
 **Control A:** los tests intentan leer y escribir en otro grupo de todas las formas y no pueden.
 
 ### Fase 2: Pantallas
-- [ ] T3: Crear un grupo
-- [ ] T4: Invitar por WhatsApp
-- [ ] T5: Unirse con el enlace
-- [ ] T6: Administrar el grupo
-- [ ] T7: Cambiar de grupo
-- [ ] T8: Vista previa del enlace y privacidad
-- [ ] T9: E2E con varias personas
+- [x] T3: Crear un grupo
+- [x] T4: Invitar por WhatsApp
+- [x] T5: Unirse con el enlace
+- [x] T6: Administrar el grupo
+- [x] T7: Cambiar de grupo
+- [x] T8: Vista previa del enlace y privacidad
+- [x] T9: E2E con varias personas
 
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 

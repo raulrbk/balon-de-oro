@@ -2,9 +2,16 @@ import { SESSION_STORAGE_KEY, type AppClient } from '../../shared/lib/supabase'
 import { clearPendingCode } from './pendingCode'
 import { toProblem, type AuthProblem } from './problems'
 
+export interface Person {
+  userId: string
+  email: string
+  /** El de la cuenta de Google. Quien entra con código no lo tiene */
+  name?: string
+}
+
 export type AuthState =
   | { status: 'loading' }
-  | { status: 'signedIn'; email: string }
+  | ({ status: 'signedIn' } & Person)
   | { status: 'signedOut'; byUser?: true; problem?: AuthProblem }
 
 /** Todo lo que las pantallas pueden pedir sobre el acceso. No saben que detrás está Supabase */
@@ -19,11 +26,23 @@ export interface AuthApi {
   signOut: () => Promise<void>
 }
 
-/** Email de la sesión guardada en este dispositivo, aunque su token haya caducado */
-function readStoredEmail(): string | undefined {
+interface SessionUser {
+  id: string
+  email?: string
+  user_metadata?: { full_name?: unknown }
+}
+
+function toPerson(user: SessionUser | undefined): Person | undefined {
+  if (!user?.id || !user.email) return undefined
+  const name = user.user_metadata?.full_name
+  return { userId: user.id, email: user.email, ...(typeof name === 'string' && { name }) }
+}
+
+/** Quién tiene la sesión guardada en este dispositivo, aunque su token haya caducado */
+function readStoredPerson(): Person | undefined {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? 'null')
-    return (stored as { user?: { email?: string } } | null)?.user?.email
+    return toPerson((stored as { user?: SessionUser } | null)?.user)
   } catch {
     return undefined
   }
@@ -45,9 +64,9 @@ export function createAuth(client: AppClient): AuthApi {
 
   // Se decide con lo guardado, sin esperar a la red: ni parpadea la pantalla de entrar ni hace
   // falta conexión. Que un token viejo no sirva para leer datos ya lo garantiza el servidor.
-  const storedEmail = readStoredEmail()
-  let state: AuthState = storedEmail
-    ? { status: 'signedIn', email: storedEmail }
+  const stored = readStoredPerson()
+  let state: AuthState = stored
+    ? { status: 'signedIn', ...stored }
     : returningFromGoogle
       ? { status: 'loading' }
       : { status: 'signedOut', problem }
@@ -60,10 +79,10 @@ export function createAuth(client: AppClient): AuthApi {
   client.auth.onAuthStateChange((event, session) => {
     // Sin red, Supabase avisa de "sin sesión" si el token ha caducado, pero la conserva guardada.
     // Solo la borra al cerrar sesión o cuando el servidor la rechaza.
-    const email = session?.user.email ?? readStoredEmail()
-    if (email) {
+    const person = toPerson(session?.user) ?? readStoredPerson()
+    if (person) {
       problem = undefined
-      return setState({ status: 'signedIn', email })
+      return setState({ status: 'signedIn', ...person })
     }
     if (event === 'INITIAL_SESSION' && returningFromGoogle) {
       problem = 'googleFailed'

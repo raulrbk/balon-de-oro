@@ -123,7 +123,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_group: { Args: { group_name: string; member_name: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

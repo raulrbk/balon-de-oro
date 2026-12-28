@@ -1,30 +1,7 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, expect, test } from 'vitest'
-import type { AuthState } from '../features/identity/auth'
-import { fakeAuth } from '../test/fakeAuth'
-import App from './App'
-
-const signedIn: AuthState = { status: 'signedIn', email: 'dani@example.com' }
-
-function Path() {
-  const { pathname, search } = useLocation()
-  return <p data-testid="ruta">{pathname + search}</p>
-}
-
-function renderApp(path: string, state: AuthState) {
-  const fake = fakeAuth(state)
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App auth={fake.auth} />
-      <Path />
-    </MemoryRouter>,
-  )
-  return fake
-}
-
-const currentPath = () => screen.getByTestId('ruta').textContent
+import { currentPath, renderApp, signedIn } from '../test/renderApp'
 
 beforeEach(() => localStorage.clear())
 
@@ -46,9 +23,9 @@ test('mientras se comprueba la sesión no se enseña ni la app ni la pantalla de
   expect(screen.queryByRole('heading')).not.toBeInTheDocument()
 })
 
-test('con sesión, la portada enseña con qué email se ha entrado', () => {
+test('con sesión, la portada enseña con qué email se ha entrado', async () => {
   renderApp('/', signedIn)
-  expect(screen.getByText('dani@example.com')).toBeVisible()
+  expect(await screen.findByText('dani@example.com')).toBeVisible()
 })
 
 test('con sesión, la pantalla de entrar lleva a la portada', () => {
@@ -64,7 +41,7 @@ test('una ruta que no existe lo dice y ofrece volver', () => {
 
 test('cerrar sesión lleva a entrar, y quien entre después empieza en la portada', async () => {
   const { set } = renderApp('/', signedIn)
-  await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
   expect(currentPath()).toBe('/entrar')
   expect(localStorage).toHaveLength(0)
 

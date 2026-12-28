@@ -3,7 +3,14 @@ import { SESSION_STORAGE_KEY, type AppClient } from '../../shared/lib/supabase'
 import { createAuth } from './auth'
 import { toProblem } from './problems'
 
-type Listener = (event: string, session: { user: { email: string } } | null) => void
+interface FakeUser {
+  id: string
+  email: string
+  user_metadata?: { full_name: string }
+}
+type Listener = (event: string, session: { user: FakeUser } | null) => void
+
+const dani: FakeUser = { id: 'u1', email: 'dani@example.com' }
 
 /** Cliente de mentira: permite lanzar los avisos de sesión a mano */
 function fakeClient() {
@@ -22,8 +29,8 @@ function fakeClient() {
   }
 }
 
-const storeSession = (email: string) =>
-  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ user: { email } }))
+const storeSession = (user: FakeUser) =>
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ user }))
 
 beforeEach(() => {
   localStorage.clear()
@@ -35,11 +42,17 @@ test('sin sesión guardada, empieza fuera', () => {
 })
 
 test('con sesión guardada, empieza dentro sin esperar a la red', () => {
-  storeSession('dani@example.com')
+  storeSession(dani)
   expect(createAuth(fakeClient().client).getState()).toEqual({
     status: 'signedIn',
+    userId: 'u1',
     email: 'dani@example.com',
   })
+})
+
+test('con Google se conoce también el nombre', () => {
+  storeSession({ ...dani, user_metadata: { full_name: 'Dani Ruiz' } })
+  expect(createAuth(fakeClient().client).getState()).toMatchObject({ name: 'Dani Ruiz' })
 })
 
 test('una sesión guardada ilegible cuenta como no tener sesión', () => {
@@ -53,8 +66,8 @@ test('al volver de Google espera a que se canjee el código', () => {
   const auth = createAuth(client)
   expect(auth.getState()).toEqual({ status: 'loading' })
 
-  emit('INITIAL_SESSION', { user: { email: 'dani@example.com' } })
-  expect(auth.getState()).toEqual({ status: 'signedIn', email: 'dani@example.com' })
+  emit('INITIAL_SESSION', { user: dani })
+  expect(auth.getState()).toEqual({ status: 'signedIn', userId: 'u1', email: 'dani@example.com' })
 })
 
 test('si no se puede canjear el código de Google, lo dice y limpia la dirección', () => {
@@ -109,7 +122,7 @@ test('avisa a quien escucha cuando cambia la sesión', () => {
   const listener = vi.fn()
   const stop = auth.subscribe(listener)
 
-  emit('SIGNED_IN', { user: { email: 'dani@example.com' } })
+  emit('SIGNED_IN', { user: dani })
   expect(listener).toHaveBeenCalledTimes(1)
 
   stop()
@@ -118,17 +131,17 @@ test('avisa a quien escucha cuando cambia la sesión', () => {
 })
 
 test('sin red y con el token caducado sigue dentro, porque la sesión continúa guardada', () => {
-  storeSession('dani@example.com')
+  storeSession(dani)
   const { client, emit } = fakeClient()
   const auth = createAuth(client)
 
   // Supabase avisa así cuando no puede renovar el token por falta de red
   emit('INITIAL_SESSION', null)
-  expect(auth.getState()).toEqual({ status: 'signedIn', email: 'dani@example.com' })
+  expect(auth.getState()).toEqual({ status: 'signedIn', userId: 'u1', email: 'dani@example.com' })
 })
 
 test('cerrar sesión solo afecta a este dispositivo y queda marcado como voluntario', async () => {
-  storeSession('dani@example.com')
+  storeSession(dani)
   const { client, auth: supabaseAuth, emit } = fakeClient()
   const auth = createAuth(client)
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { newEmail, signIn } from './helpers'
 
-const inside = 'Ya estás dentro'
+const inside = 'Aún no estás en ningún grupo'
 
 test('se entra con un código y la sesión sigue tras recargar y en otra pestaña', async ({
   page,

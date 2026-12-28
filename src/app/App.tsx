@@ -1,9 +1,17 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import type { GroupsApi } from '../features/groups/api'
+import GroupLayout from '../features/groups/GroupLayout'
+import GroupPage from '../features/groups/GroupPage'
+import HomePage from '../features/groups/HomePage'
+import NewGroupPage from '../features/groups/NewGroupPage'
+import { GroupsContext } from '../features/groups/queries'
 import type { AuthApi } from '../features/identity/auth'
 import { readDestination } from '../features/identity/destination'
-import NoGroupPage from '../features/identity/NoGroupPage'
 import { AuthContext, useSession } from '../features/identity/session'
 import SignInPage from '../features/identity/SignInPage'
+import { createQueryClient } from '../shared/lib/queryClient'
 import LoadingScreen from './LoadingScreen'
 import NotFoundPage from './NotFoundPage'
 import OfflineNotice from './OfflineNotice'
@@ -17,18 +25,38 @@ function SignInRoute() {
   return <SignInPage />
 }
 
-export default function App({ auth }: { auth: AuthApi }) {
+function DataProvider({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(createQueryClient)
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+}
+
+/** Al cambiar de persona se tiran los datos en memoria: en un móvil compartido serían de otra */
+function DataPerPerson({ children }: { children: ReactNode }) {
+  const session = useSession()
+  const person = session.status === 'signedIn' ? session.userId : 'nadie'
+  return <DataProvider key={person}>{children}</DataProvider>
+}
+
+export default function App({ auth, groups }: { auth: AuthApi; groups: GroupsApi }) {
   return (
     <AuthContext value={auth}>
-      <Routes>
-        <Route path="/entrar" element={<SignInRoute />} />
-        <Route path="/privacidad" element={<PrivacyPage />} />
-        <Route element={<RequireSession />}>
-          <Route index element={<NoGroupPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-      <OfflineNotice />
+      <GroupsContext value={groups}>
+        <DataPerPerson>
+          <Routes>
+            <Route path="/entrar" element={<SignInRoute />} />
+            <Route path="/privacidad" element={<PrivacyPage />} />
+            <Route element={<RequireSession />}>
+              <Route index element={<HomePage />} />
+              <Route path="/grupos/nuevo" element={<NewGroupPage />} />
+              <Route path="/g/:groupId" element={<GroupLayout />}>
+                <Route index element={<GroupPage />} />
+              </Route>
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+          <OfflineNotice />
+        </DataPerPerson>
+      </GroupsContext>
     </AuthContext>
   )
 }

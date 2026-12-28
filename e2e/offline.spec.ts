@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { newEmail, signIn } from './helpers'
 
 const SESSION_KEY = 'balon-de-oro-sesion'
-const inside = 'Ya estás dentro'
+const inside = 'Aún no estás en ningún grupo'
 
 /** Adelanta el reloj de la página a saltos hasta que ocurre lo que se espera */
 async function runClockUntil(page: Page, event: Promise<unknown>) {

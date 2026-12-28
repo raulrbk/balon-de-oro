@@ -21,7 +21,7 @@ llega al final, cuando el código ya funciona.
 - **Rama `feat/identity`**, con un commit por tarea.
 - **Los tokens no viajan en la dirección.** Se usa el flujo PKCE: Google devuelve un código de un
   solo uso que la app canjea por la sesión.
-- **El destino se guarda en `sessionStorage`**, no en la dirección de vuelta. Así la lista de
+- **El destino se guarda en `localStorage`, durante una hora**, no en la dirección de vuelta. Así la lista de
   direcciones permitidas en Supabase puede ser exacta, como recomienda su documentación.
 - **Las pantallas no hablan con Supabase directamente**, sino con unas pocas funciones de
   `features/identity`. Los tests las sustituyen sin tocar la red.

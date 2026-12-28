@@ -1,7 +1,8 @@
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { clearDestination, readDestination, saveDestination } from './destination'
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => localStorage.clear())
+afterEach(() => vi.useRealTimers())
 
 test('recuerda una ruta de la app con sus parámetros', () => {
   saveDestination('/unirse/abc?origen=whatsapp#equipo')
@@ -9,6 +10,22 @@ test('recuerda una ruta de la app con sus parámetros', () => {
 })
 
 test('sin destino guardado se va a la portada', () => {
+  expect(readDestination()).toBe('/')
+})
+
+test('caduca al cabo de una hora, como el código', () => {
+  vi.useFakeTimers()
+  saveDestination('/unirse/abc')
+
+  vi.advanceTimersByTime(59 * 60_000)
+  expect(readDestination()).toBe('/unirse/abc')
+
+  vi.advanceTimersByTime(2 * 60_000)
+  expect(readDestination()).toBe('/')
+})
+
+test('un destino guardado ilegible se ignora', () => {
+  localStorage.setItem('balon-de-oro-destino', '{roto')
   expect(readDestination()).toBe('/')
 })
 

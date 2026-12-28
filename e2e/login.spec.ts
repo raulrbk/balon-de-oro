@@ -31,6 +31,20 @@ test('quien llega por un enlace vuelve a él después de entrar', async ({ page 
   await expect(page).toHaveURL('/unirse/abc?origen=whatsapp')
 })
 
+test('el enlace se recuerda aunque el móvil descarte la pestaña al ir a mirar el correo', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/unirse/abc')
+  await expect(page).toHaveURL('/entrar')
+  await page.close()
+
+  const reopened = await context.newPage()
+  await reopened.goto('/entrar')
+  await signIn(reopened, newEmail())
+  await expect(reopened).toHaveURL('/unirse/abc')
+})
+
 test('un código incorrecto no deja entrar y dice qué hacer', async ({ page }) => {
   await page.goto('/entrar')
   await page.getByLabel('Tu email').fill(newEmail())

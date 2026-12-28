@@ -26,7 +26,7 @@ function renderApp(path: string, state: AuthState) {
 
 const currentPath = () => screen.getByTestId('ruta').textContent
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => localStorage.clear())
 
 test('sin sesión, una ruta interior lleva a entrar', () => {
   renderApp('/unirse/abc', { status: 'signedOut' })
@@ -66,7 +66,7 @@ test('cerrar sesión lleva a entrar, y quien entre después empieza en la portad
   const { set } = renderApp('/', signedIn)
   await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
   expect(currentPath()).toBe('/entrar')
-  expect(sessionStorage).toHaveLength(0)
+  expect(localStorage).toHaveLength(0)
 
   act(() => set(signedIn))
   expect(currentPath()).toBe('/')

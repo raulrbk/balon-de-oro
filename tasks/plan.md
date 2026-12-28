@@ -1,87 +1,91 @@
-# Plan de implementación: identity
+# Plan de implementación: groups
 
-Estado: **terminado** (2026-12-28)
-Spec de origen: [spec/SPEC-identity.md](../spec/SPEC-identity.md)
+Estado: **propuesto**
+Spec de origen: [spec/SPEC-groups.md](../spec/SPEC-groups.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
 ## Resumen
 
-Entrar en la app con Google o con un código por email, seguir dentro al volver y no perder el
-destino si se llegaba desde un enlace. Primero se construye y se prueba todo en local. La nube
-llega al final, cuando el código ya funciona.
+Crear un grupo, invitar por WhatsApp, unirse y administrarlo, sin que un grupo vea nada de otro. Es
+el primer módulo con tablas: la seguridad se construye y se prueba antes que las pantallas.
 
 ## Cambios respecto al spec aprobado
 
 | Tema | Spec | Propuesta | Motivo |
 |---|---|---|---|
-| CI | Un job nuevo con Supabase | El job de E2E que ya existe levanta Supabase | La app ya no arranca sin Supabase, así que todos los E2E lo necesitan. Un segundo job repetiría la instalación |
+| Readmitir | Dice que a un expulsado lo readmite un admin, pero falta la función | Se añade `readmit_member(ficha)`, solo para admins | Sin ella, una expulsión por error no tendría arreglo desde la app |
+| Expulsarse | No lo aclara | Nadie puede expulsarse a sí mismo | Salirse de un grupo está fuera de esta versión, y así siempre queda un admin |
 
 ## Decisiones técnicas
 
-- **Rama `feat/identity`**, con un commit por tarea.
-- **Los tokens no viajan en la dirección.** Se usa el flujo PKCE: Google devuelve un código de un
-  solo uso que la app canjea por la sesión.
-- **El destino se guarda en `localStorage`, durante una hora**, no en la dirección de vuelta. Así la lista de
-  direcciones permitidas en Supabase puede ser exacta, como recomienda su documentación.
-- **Las pantallas no hablan con Supabase directamente**, sino con unas pocas funciones de
-  `features/identity`. Los tests las sustituyen sin tocar la red.
-- **Local igual que la nube.** En la nube, quien entra por primera vez recibe la plantilla "Confirm
-  sign up" y no la de "Magic link". Se activa la confirmación también en local para probar las dos.
-- **El servidor comprueba, la app solo enseña.** Proteger rutas evita pantallas vacías, pero lo que
-  protege los datos es la RLS, que llega con las tablas en `groups`.
+- **Rama `feat/groups`**, con un commit por tarea.
+- **De extremo a extremo.** Cada tarea de la fase 2 trae su función, sus tests y su pantalla, así que
+  al terminarla hay algo que se puede usar.
+- **Primero el aislamiento.** T1 crea las tablas junto con los tests que intentan cruzar de un grupo a
+  otro. Todo lo demás se apoya en eso.
+- **Nada se publica solo.** La migración retira los permisos por defecto: una tabla o función nueva
+  no se puede usar desde fuera hasta darle permiso a propósito.
+- **El grupo abierto va en la dirección** (`/g/:grupo`), no en una variable oculta. Los enlaces, el
+  botón "atrás" y dos pestañas con grupos distintos funcionan sin sorpresas.
+- **Los errores de la base de datos son claves** (`invite_invalid`, `name_taken`), y la app las
+  traduce. Un cambio de texto no toca la base de datos.
+- **Las migraciones van a la nube antes que el código.** Solo añaden tablas, así que la web actual
+  sigue funcionando mientras tanto.
 
 ## Orden y dependencias
 
 ```
-T1 Colores y fuentes ─────────────┐
-T2 Supabase local, cliente y email ┴─ T3 Sesión y rutas ─ T4 Entrar con código
-                                                            ├─ T5 E2E y CI
-                                                            ├─ T6 Entrar con Google
-                                                            └─ T7 Sin conexión
-T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
+T1 Tablas y aislamiento ─ T2 Tipos, consultas y CI ─ T3 Crear un grupo
+                                                      ├─ T4 Invitar ─ T5 Unirse
+                                                      │                 ├─ T6 Administrar
+                                                      │                 └─ T7 Cambiar de grupo
+                                                      └─ T8 Vista previa y privacidad
+T5 + T6 + T7 + T8 ─ T9 E2E ─ T10 PR ─ T11 Tablas en la nube ─ T12 Prueba real y merge
 ```
 
 ## Lista de tareas
 
 ### Fase 1: Base
-- [x] T1: Colores y fuentes de Pachanga
-- [x] T2: Cliente de Supabase y email con código en local
-- [x] T3: Sesión, rutas protegidas y destino
+- [ ] T1: Tablas, permisos y aislamiento
+- [ ] T2: Tipos generados, consultas y tests de base de datos en CI
 
-**Control A:** en local llega un email con 6 cifras y una ruta interior sin sesión lleva a "Entrar".
+**Control A:** los tests intentan leer y escribir en otro grupo de todas las formas y no pueden.
 
-### Fase 2: Entrar
-- [x] T4: Entrar con código
-- [x] T5: E2E del acceso y CI
-- [x] T6: Entrar con Google
-- [x] T7: Sin conexión
+### Fase 2: Pantallas
+- [ ] T3: Crear un grupo
+- [ ] T4: Invitar por WhatsApp
+- [ ] T5: Unirse con el enlace
+- [ ] T6: Administrar el grupo
+- [ ] T7: Cambiar de grupo
+- [ ] T8: Vista previa del enlace y privacidad
+- [ ] T9: E2E con varias personas
 
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 3: Publicación
-- [x] T8: Push y PR (pide permiso)
-- [x] T9: Cuentas en la nube (las creas tú, con guía)
-- [x] T10: Prueba con móviles reales y merge (pide permiso)
+- [ ] T10: Push y PR (pide permiso)
+- [ ] T11: Tablas en la nube (pide permiso y tu login en Supabase)
+- [ ] T12: Prueba con WhatsApp y merge (pide permiso)
 
 ## Qué necesito de ti
 
 | Cuándo | Qué |
 |---|---|
-| Antes de T2 | Docker Desktop abierto |
-| Control B | Ver las pantallas en local y decir si te gustan |
-| T9 | Crear el Gmail de la app, el proyecto de Google Cloud y el de Supabase. Las contraseñas y las claves secretas las escribes tú |
-| T10 | Un Android y un iPhone, y una persona que no esté en tu equipo de Supabase |
+| Antes de T1 | Docker Desktop abierto |
+| Control B | Probar el recorrido en local y decir si te gusta |
+| T11 | Iniciar sesión en la herramienta de Supabase desde la terminal. No pide la contraseña de la base de datos |
+| T12 | Un Android, un iPhone y un par de amigos |
 
 ## Riesgos
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Google no deja entrar dentro del navegador de WhatsApp | Alto | Se prueba en T10 con los dos móviles. La alternativa es el código |
-| La web real se queda en blanco si se hace el merge sin las variables de Supabase | Alto | T9 va antes del merge, y se comprueba la web de prueba |
-| La pantalla de Google enseña la dirección de Supabase, no "Balón de Oro" | Medio | Es una consecuencia de no tener dominio propio. Avisar a los amigos. Se comprueba en T10 |
-| Los códigos acaban en spam | Medio | Google es el botón principal y la pantalla del código recuerda mirar en spam |
-| En la nube los códigos pueden venir con 8 cifras | Bajo | Fijar 6 en T9, igual que en local |
-| Levantar Supabase alarga la CI | Bajo | Arrancar solo los servicios necesarios y medir el tiempo en T5 |
+| Un fallo en las reglas deja ver datos de otro grupo | Alto | Tests de aislamiento desde T1, por cada tipo de usuario, y revisión de seguridad antes de la PR |
+| Una función con permisos elevados se salta las reglas sin querer | Alto | Cada una comprueba quién llama, fija su `search_path` y tiene tests de quien no debe poder |
+| La web de prueba y la real comparten la misma base de datos | Medio | Los grupos de prueba saldrán en la nube. Se crean con un nombre claro y se borran con tu permiso |
+| Dos admins se quitan el cargo a la vez y el grupo se queda sin ninguno | Medio | La función bloquea el grupo mientras lo comprueba |
+| El enlace se reenvía fuera del grupo | Medio | Caduca a los 7 días, se anula y se puede expulsar |
+| WhatsApp guarda la vista previa y no enseña los cambios | Bajo | Probarla antes de repartir el enlace |
 
 ## Preguntas abiertas
 

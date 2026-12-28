@@ -1,119 +1,130 @@
-# Tareas: identity
+# Tareas: groups
 
-Plan: [plan.md](plan.md) · Spec: [SPEC-identity.md](../spec/SPEC-identity.md)
+Plan: [plan.md](plan.md) · Spec: [SPEC-groups.md](../spec/SPEC-groups.md)
 
-Cada tarea termina con `npm run check` en verde, un commit en `feat/identity` y una explicación de
-qué se hizo y por qué.
+Cada tarea termina con `npm run check` y `npm run db:test` en verde, un commit en `feat/groups` y una
+explicación de qué se hizo y por qué.
 
 ## Fase 1: Base
 
-### [x] T1: Colores y fuentes de Pachanga (S)
-Pasar los colores y la tipografía de `design.md` a la app y retirar los provisionales.
-
+### [ ] T1: Tablas, permisos y aislamiento (M)
 - **Aceptación:**
-  - [x] Los colores de `design.md` existen como tokens de Tailwind y no queda ninguno provisional.
-  - [x] Barlow y Barlow Condensed se sirven desde la app, sin peticiones a otros dominios.
-- **Verificar:** `npm run check`, captura a tamaño móvil y peticiones de red en el navegador.
-- **Depende de:** nada
-- **Archivos:** `package.json`, `src/index.css`, `src/main.tsx`, `src/app/App.tsx`
-
-### [x] T2: Cliente de Supabase y email con código en local (M)
-- **Aceptación:**
-  - [x] Pedir acceso en local envía un email en español con 6 cifras y sin enlace, tanto la primera
-        vez como las siguientes.
-  - [x] Si faltan las variables, la app lo dice al arrancar en lugar de fallar más tarde.
-  - [x] `.env.example` usa `VITE_SUPABASE_PUBLISHABLE_KEY`.
-- **Verificar:** test del cliente, `npm run db:start` y leer los dos emails en Mailpit.
+  - [ ] Existen `groups`, `group_admins`, `players` y `group_invites`, con RLS y sus reglas.
+  - [ ] Miembro de A, admin de A, miembro de A y B, sin grupo y anónimo ven solo lo suyo.
+  - [ ] Nadie puede escribir directamente en ninguna tabla desde la API.
+  - [ ] Un miembro que no es admin no puede leer el enlace.
+- **Verificar:** tests pgTAP escritos antes que las reglas, y `npm run db:reset`.
 - **Depende de:** Docker Desktop abierto
-- **Archivos:** `src/shared/lib/supabase.ts`, `supabase/config.jsonc`, `supabase/templates/codigo.html`, `.env.example`, `package.json`
+- **Archivos:** `supabase/migrations/*_groups.sql`, `supabase/seed.sql`, `supabase/tests/isolation.test.sql`
 
-### [x] T3: Sesión, rutas protegidas y destino (M)
+### [ ] T2: Tipos generados, consultas y tests de base de datos en CI (M)
 - **Aceptación:**
-  - [x] Sin sesión, una ruta interior lleva a "Entrar" y recuerda el destino.
-  - [x] Mientras se comprueba la sesión no parpadea la pantalla de entrar.
-  - [x] Un destino hacia otra web (`https://…`, `//…`, `/\…`) se ignora.
-- **Verificar:** tests escritos antes que el código.
-- **Depende de:** T1 y T2
-- **Archivos:** `src/app/App.tsx`, `src/features/identity/session.tsx`, `src/features/identity/destination.ts` y sus tests
+  - [ ] `npm run db:types` genera los tipos, y el cliente de Supabase los usa.
+  - [ ] La CI falla si los tipos no están al día o si falla un test de base de datos.
+  - [ ] React Query está configurado y no repite sin sentido una consulta sin permiso.
+- **Verificar:** `npm run check` y provocar unos tipos desactualizados.
+- **Depende de:** T1
+- **Archivos:** `package.json`, `src/shared/lib/database.types.ts`, `src/shared/lib/supabase.ts`, `src/main.tsx`, `.github/workflows/ci.yml`
 
 ### Control A
-- [x] El código llega por email en local y las rutas interiores están protegidas.
+- [ ] Los intentos de cruzar de un grupo a otro fallan, también llamando a la API a mano.
 
-## Fase 2: Entrar
+## Fase 2: Pantallas
 
-### [x] T4: Entrar con código (M)
-Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
-
+### [ ] T3: Crear un grupo (M)
 - **Aceptación:**
-  - [x] Se entra con email y código, y se vuelve al destino guardado.
-  - [x] Cada error dice qué hacer: email no válido, código incorrecto o caducado, demasiados
-        intentos y sin conexión.
-  - [x] "Enviar otro" espera 60 segundos y las pantallas se manejan con teclado.
-- **Verificar:** tests de cada estado y prueba manual en local a tamaño móvil.
+  - [ ] Se crean grupo, admin y ficha de una vez, o nada.
+  - [ ] El sexto grupo de una cuenta se rechaza con un mensaje claro.
+  - [ ] Tras crearlo se ve el grupo con sus miembros. Sin grupos, la portada explica qué hacer.
+- **Verificar:** pgTAP de la función y tests de las pantallas.
+- **Depende de:** T2
+- **Archivos:** `supabase/migrations/`, `supabase/tests/create_group.test.sql`, `src/features/groups/` (`NewGroupPage`, `GroupPage`, `api.ts`), `src/app/App.tsx`
+
+### [ ] T4: Invitar por WhatsApp (M)
+- **Aceptación:**
+  - [ ] El botón abre WhatsApp con el mensaje y el enlace. "Copiar enlace" también funciona.
+  - [ ] Renovar anula el enlace anterior, y anular lo deja sin efecto.
+  - [ ] Solo un admin puede hacerlo.
+- **Verificar:** pgTAP de las dos funciones y test del enlace bien escrito, con tildes y `&`.
 - **Depende de:** T3
-- **Archivos:** `src/features/identity/` (`SignInPage`, `CodePage`, `NoGroupPage`, `errors.ts`, `auth.ts`) y sus tests
+- **Archivos:** `supabase/migrations/`, `supabase/tests/invites.test.sql`, `src/features/groups/InviteButtons.tsx`
 
-### [x] T5: E2E del acceso y CI (M)
+### [ ] T5: Unirse con el enlace (M)
 - **Aceptación:**
-  - [x] Un test entra leyendo el código en Mailpit, recarga y sigue dentro.
-  - [x] Otro abre una ruta interior sin sesión, entra y acaba en esa ruta.
-  - [x] Tras cerrar sesión, "atrás" no enseña una pantalla interior.
-  - [x] El job de E2E de la CI levanta Supabase antes de los tests.
-- **Verificar:** `npm run test:e2e` en local. La CI se comprueba en T8.
+  - [ ] La pantalla dice a qué grupo te invitan y trae tu nombre de Google, si lo hay.
+  - [ ] Un enlace caducado, anulado o inventado da el mismo mensaje.
+  - [ ] Si ya estás dentro, vas al grupo. Si el nombre está cogido, se explica.
+- **Verificar:** pgTAP de las dos funciones y tests de cada estado.
 - **Depende de:** T4
-- **Archivos:** `e2e/login.spec.ts`, `e2e/home.spec.ts`, `playwright.config.ts`, `.github/workflows/ci.yml`
+- **Archivos:** `supabase/migrations/`, `supabase/tests/join.test.sql`, `src/features/groups/JoinPage.tsx`, `src/features/identity/auth.ts`
 
-### [x] T6: Entrar con Google (S)
+### [ ] T6: Administrar el grupo (M)
 - **Aceptación:**
-  - [x] El botón lleva a Google con el flujo PKCE y vuelve a la app.
-  - [x] Cancelar en Google vuelve a "Entrar" con un mensaje claro.
-- **Verificar:** tests con Google simulado. El acceso real se prueba en T10.
-- **Depende de:** T4
-- **Archivos:** `src/features/identity/auth.ts`, `src/features/identity/SignInPage.tsx` y sus tests
-
-### [x] T7: Sin conexión (S)
-- **Aceptación:**
-  - [x] Con la sesión guardada, perder la red avisa y no manda a "Entrar", aunque el token haya
-        caducado.
-  - [x] Al volver la red, el aviso desaparece y la sesión se renueva sola.
-- **Verificar:** E2E que corta la red y caduca el token. Abrir la app instalada sin red llega con `pwa`.
+  - [ ] Un admin cambia el nombre, nombra y quita admins, expulsa y readmite.
+  - [ ] El grupo nunca se queda sin admin y nadie se expulsa a sí mismo.
+  - [ ] Una persona expulsada deja de ver el grupo al momento y no vuelve con el enlace.
+  - [ ] Expulsar, anular el enlace y quitar un admin piden confirmación.
+- **Verificar:** pgTAP de cada función, con quien puede y con quien no, y tests de la pantalla.
 - **Depende de:** T5
-- **Archivos:** `src/features/identity/session.tsx`, `src/app/OfflineNotice.tsx`, `e2e/offline.spec.ts`
+- **Archivos:** `supabase/migrations/`, `supabase/tests/admin.test.sql`, `src/features/groups/SettingsPage.tsx`
+
+### [ ] T7: Cambiar de grupo (S)
+- **Aceptación:**
+  - [ ] Con dos grupos hay un selector en la cabecera. Con uno, no aparece.
+  - [ ] La portada abre el último grupo usado. Si ya no estás en él, abre otro.
+- **Verificar:** tests de los tres casos.
+- **Depende de:** T5
+- **Archivos:** `src/features/groups/GroupSwitcher.tsx`, `src/features/groups/lastGroup.ts`, `src/app/App.tsx`
+
+### [ ] T8: Vista previa del enlace y privacidad (S)
+- **Aceptación:**
+  - [ ] El enlace enseña título, frase e imagen de la app, sin el nombre del grupo.
+  - [ ] La página de privacidad explica que se guardan el nombre y los grupos, y quién los ve.
+- **Verificar:** etiquetas en el HTML publicado y lectura del texto.
+- **Depende de:** T3
+- **Archivos:** `index.html`, `public/vista-previa.png`, `src/app/PrivacyPage.tsx`
+
+### [ ] T9: E2E con varias personas (S)
+- **Aceptación:**
+  - [ ] Un admin crea un grupo e invita. Otra persona entra con el enlace y aparece en la lista.
+  - [ ] Una tercera, sin invitación, no ve el grupo ni con la dirección exacta.
+  - [ ] Una persona expulsada pierde el acceso.
+- **Verificar:** `npm run test:e2e`.
+- **Depende de:** T5, T6, T7 y T8
+- **Archivos:** `e2e/groups.spec.ts`, `e2e/helpers.ts`
 
 ### Control B
-- [x] En un clon limpio pasan `npm run check` y `npm run test:e2e`.
-- [x] Pruebas las pantallas en local y das el visto bueno.
+- [ ] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
+- [ ] Revisión de seguridad de las migraciones.
+- [ ] Pruebas el recorrido en local y das el visto bueno.
 
 ## Fase 3: Publicación
 
-### [x] T8: Push y PR (S) — pide permiso
+### [ ] T10: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [x] El diff está revisado y no contiene secretos.
-  - [x] README actualizado, PR abierta y CI en verde.
+  - [ ] El diff está revisado, sin secretos, y la CI está en verde.
 - **Verificar:** estado de la CI en GitHub.
-- **Depende de:** T5, T6, T7 y tu permiso
+- **Depende de:** Control B y tu permiso
 - **Archivos:** `README.md`
 
-### [x] T9: Cuentas en la nube (M) — las creas tú, con guía
+### [ ] T11: Tablas en la nube (S) — pide permiso y tu login
 - **Aceptación:**
-  - [x] Proyecto de Supabase nuevo, en Europa, con las plantillas, códigos de 6 cifras y las
-        direcciones permitidas.
-  - [x] Google Cloud y el Gmail de la app conectados. Sus claves solo están en el panel de Supabase.
-  - [x] Vercel tiene la dirección y la clave pública de Supabase.
-- **Verificar:** la web de prueba de la PR deja entrar con Google y con código.
-- **Depende de:** T8 y tus cuentas
-- **Archivos:** ninguno
+  - [ ] Ves la lista de cambios antes de aplicarla, con `--dry-run`.
+  - [ ] Las tablas y funciones están en el proyecto `balon-de-oro`. `Balon_de_lata` no se toca.
+  - [ ] El revisor de seguridad de Supabase no da avisos sin explicar.
+- **Verificar:** la web de prueba permite crear un grupo.
+- **Depende de:** T10 y tu permiso
+- **Archivos:** `docs/nube.md`
 
-### [x] T10: Prueba con móviles reales y merge (S) — pide permiso
+### [ ] T12: Prueba con WhatsApp y merge (S) — pide permiso
 - **Aceptación:**
-  - [x] Merge a `main`, con tu permiso, y web real funcionando.
-  - [x] Una persona ajena a tu equipo de Supabase entra con Google y con código, y con el mismo
-        email acaba en la misma cuenta.
-  - [x] Un enlace abierto desde WhatsApp deja entrar en Android y en iPhone.
-- **Verificar:** en los móviles, con la lista de criterios del spec.
-- **Depende de:** T9
+  - [ ] Merge a `main`, con tu permiso, y web real funcionando.
+  - [ ] Un par de amigos se unen desde el chat, en Android y en iPhone.
+  - [ ] La vista previa del enlace se ve bien en los dos.
+- **Verificar:** en los móviles, con los criterios del spec.
+- **Depende de:** T11
 - **Archivos:** ninguno
 
 ### Control final
-- [x] Todos los criterios de éxito de `SPEC-identity.md` están marcados.
-- [x] El spec pasa a "implementado" y empieza el de `groups`, con la tabla de invitaciones.
+- [ ] Todos los criterios de éxito de `SPEC-groups.md` están marcados.
+- [ ] El spec pasa a "implementado" y empieza el de `roster`.

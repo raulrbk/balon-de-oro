@@ -1,9 +1,28 @@
 const KEY = 'balon-de-oro-destino'
 const HOME = '/'
+const EXPIRES_AFTER_MS = 60 * 60_000
 
-/** Guarda a dónde iba la persona antes de pedirle que entre */
+interface SavedDestination {
+  path: string
+  savedAt: number
+}
+
+/**
+ * Guarda a dónde iba la persona antes de pedirle que entre. En `localStorage` y no en
+ * `sessionStorage`: al ir a mirar el correo, el móvil puede descartar la pestaña con lo que guardaba.
+ */
 export function saveDestination(path: string) {
-  sessionStorage.setItem(KEY, path)
+  localStorage.setItem(KEY, JSON.stringify({ path, savedAt: Date.now() }))
+}
+
+/** Caduca en una hora, como el código, para no llevar a nadie a un enlace de hace días */
+function readSavedPath(): string | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as SavedDestination | null
+    return saved && Date.now() - saved.savedAt < EXPIRES_AFTER_MS ? saved.path : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -11,7 +30,7 @@ export function saveDestination(path: string) {
  * la propia app, para que un enlace manipulado no pueda usar el acceso para mandar a otra web.
  */
 export function readDestination(): string {
-  const path = sessionStorage.getItem(KEY)
+  const path = readSavedPath()
   if (!path?.startsWith('/') || !URL.canParse(path, location.origin)) return HOME
 
   const url = new URL(path, location.origin)
@@ -23,5 +42,5 @@ export function readDestination(): string {
 }
 
 export function clearDestination() {
-  sessionStorage.removeItem(KEY)
+  localStorage.removeItem(KEY)
 }

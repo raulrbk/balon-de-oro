@@ -94,12 +94,12 @@ Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
 - **Depende de:** T5, T6, T7 y tu permiso
 - **Archivos:** `README.md`
 
-### [ ] T9: Cuentas en la nube (M) — las creas tú, con guía
+### [x] T9: Cuentas en la nube (M) — las creas tú, con guía
 - **Aceptación:**
-  - [ ] Proyecto de Supabase nuevo, en Europa, con las plantillas, códigos de 6 cifras y las
+  - [x] Proyecto de Supabase nuevo, en Europa, con las plantillas, códigos de 6 cifras y las
         direcciones permitidas.
-  - [ ] Google Cloud y el Gmail de la app conectados. Sus claves solo están en el panel de Supabase.
-  - [ ] Vercel tiene la dirección y la clave pública de Supabase.
+  - [x] Google Cloud y el Gmail de la app conectados. Sus claves solo están en el panel de Supabase.
+  - [x] Vercel tiene la dirección y la clave pública de Supabase.
 - **Verificar:** la web de prueba de la PR deja entrar con Google y con código.
 - **Depende de:** T8 y tus cuentas
 - **Archivos:** ninguno

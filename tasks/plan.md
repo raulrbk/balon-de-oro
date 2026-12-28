@@ -60,7 +60,7 @@ T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 
 ### Fase 3: Publicación
 - [x] T8: Push y PR (pide permiso)
-- [ ] T9: Cuentas en la nube (las creas tú, con guía)
+- [x] T9: Cuentas en la nube (las creas tú, con guía)
 - [ ] T10: Prueba con móviles reales y merge (pide permiso)
 
 ## Qué necesito de ti

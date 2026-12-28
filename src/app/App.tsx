@@ -7,6 +7,7 @@ import SignInPage from '../features/identity/SignInPage'
 import LoadingScreen from './LoadingScreen'
 import NotFoundPage from './NotFoundPage'
 import OfflineNotice from './OfflineNotice'
+import PrivacyPage from './PrivacyPage'
 import RequireSession from './RequireSession'
 
 function SignInRoute() {
@@ -21,6 +22,7 @@ export default function App({ auth }: { auth: AuthApi }) {
     <AuthContext value={auth}>
       <Routes>
         <Route path="/entrar" element={<SignInRoute />} />
+        <Route path="/privacidad" element={<PrivacyPage />} />
         <Route element={<RequireSession />}>
           <Route index element={<NoGroupPage />} />
           <Route path="*" element={<NotFoundPage />} />

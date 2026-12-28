@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { fakeAuth } from '../../test/fakeAuth'
 import type { AuthState } from './auth'
@@ -11,7 +12,9 @@ function renderPage(state: AuthState = { status: 'signedOut' }) {
   const { auth } = fakeAuth(state)
   const view = render(
     <AuthContext value={auth}>
-      <SignInPage />
+      <MemoryRouter>
+        <SignInPage />
+      </MemoryRouter>
     </AuthContext>,
   )
   return { auth, view }

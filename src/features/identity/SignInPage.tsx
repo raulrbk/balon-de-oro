@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import Bibs from './Bibs'
 import CodeStep from './CodeStep'
 import EmailStep from './EmailStep'
@@ -40,6 +41,12 @@ export default function SignInPage() {
             <EmailStep initialEmail={email} onSent={handleSent} />
           </>
         )}
+        <Link
+          to="/privacidad"
+          className="flex min-h-11 items-center self-center underline underline-offset-4"
+        >
+          Privacidad
+        </Link>
       </div>
     </main>
   )

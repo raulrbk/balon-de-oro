@@ -79,6 +79,8 @@ Siguen [design.md](design.md).
    y "Cambiar email".
 3. **Dentro, sin grupo:** saluda, explica que hay que pedir al admin que añada ese email y enseña
    con qué email se ha entrado. Lleva "Cerrar sesión". El módulo `groups` la sustituirá.
+4. **Privacidad** (`/privacidad`): se lee sin entrar. Google la exige para que cualquiera pueda usar
+   su botón. Cada módulo que guarde datos nuevos la actualiza.
 
 **Estados que deben existir:** cargando la sesión, enviando, código incorrecto, código caducado,
 demasiados intentos, sin conexión y ventana de Google cerrada. Cada mensaje dice qué hacer.
@@ -150,14 +152,14 @@ Hereda los límites globales. Propios de este módulo:
 - [ ] En la web publicada, esa persona también entra con el código por email.
 - [ ] Entrar con Google y con código usando el mismo email lleva a la misma cuenta.
 - [ ] Las pantallas se manejan con teclado y cumplen el contraste de `design.md`.
+- [ ] La política de privacidad se lee sin entrar y está enlazada desde el acceso.
 - [ ] `npm run check` y los E2E pasan en CI.
 
 ## Out of Scope (Deferred)
 
 - Contraseñas, Apple y otros proveedores: más mantenimiento sin una necesidad clara.
 - Límite de abusos con CAPTCHA: se valora si la app se abre a desconocidos.
-- Borrar la cuenta y aviso de privacidad: hacen falta **antes de abrir la app fuera del grupo**,
-  porque se guardan emails y fotos. Se especifican con `player-profile`.
+- Borrar la cuenta desde la app: de momento se pide por email. Se especifica con `player-profile`.
 
 ## Decisiones del autor (2026-12-24)
 
@@ -168,3 +170,4 @@ Hereda los límites globales. Propios de este módulo:
   ([documentación](https://supabase.com/docs/guides/platform/free-project-pausing)).
 - **Invitación por enlace de WhatsApp.** `data-model.md` se revisa, con la tabla nueva, antes de
   empezar `groups`.
+- **Página de privacidad adelantada** (2026-12-28), con el Gmail de la app como contacto.

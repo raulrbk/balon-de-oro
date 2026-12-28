@@ -124,6 +124,17 @@ export type Database = {
     }
     Functions: {
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
+      join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
+      preview_invite: {
+        Args: { invite_token: string }
+        Returns: {
+          group_id: string
+          group_name: string
+          status: string
+        }[]
+      }
+      renew_invite: { Args: { target_group: string }; Returns: string }
+      revoke_invite: { Args: { target_group: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

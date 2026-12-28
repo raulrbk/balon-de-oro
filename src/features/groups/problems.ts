@@ -2,20 +2,22 @@
 const DATABASE_KEYS = {
   name_invalid: 'nameInvalid',
   too_many_groups: 'tooManyGroups',
+  name_taken: 'nameTaken',
+  not_admin: 'notAllowed',
+  invite_invalid: 'inviteInvalid',
+  removed: 'removed',
 } as const
 
 export type GroupProblem =
-  | (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS]
-  | 'nameTaken'
-  | 'notAllowed'
-  | 'offline'
-  | 'unknown'
+  (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS] | 'offline' | 'unknown'
 
 /** Cada mensaje dice qué ha pasado y qué hacer */
 export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
   nameInvalid: 'Escribe un nombre que no sea demasiado largo: 40 letras el grupo y 30 el tuyo.',
   tooManyGroups: 'Ya has creado 5 grupos, que es el máximo. Puedes unirte a todos los que quieras.',
   nameTaken: 'Ya hay alguien con ese nombre en el grupo. Añade tu apellido o usa tu apodo.',
+  inviteInvalid: 'Este enlace ya no sirve. Pide uno nuevo a quien te invitó.',
+  removed: 'Un admin te sacó de este grupo. Habla con él para que te readmita.',
   notAllowed: 'No tienes permiso para hacer esto. Pídeselo a un admin del grupo.',
   offline: 'No hay conexión. Comprueba tu red y prueba otra vez.',
   unknown: 'Algo ha fallado por nuestra parte. Prueba otra vez en un momento.',
@@ -37,9 +39,6 @@ export function toGroupError({ code, message }: { code: string; message: string 
   const known = (DATABASE_KEYS as Record<string, GroupProblem>)[message]
   if (known) return new GroupError(known, code)
   if (!code) return new GroupError('offline')
-  if (code === '23505' && message.includes('players_active_name')) {
-    return new GroupError('nameTaken', code)
-  }
   if (code === '42501') return new GroupError('notAllowed', code)
   return new GroupError('unknown', code)
 }

@@ -1,6 +1,7 @@
 import { Page } from '../../shared/ui/controls'
 import AccountFooter from './AccountFooter'
 import { useOpenGroup } from './groupContext'
+import InvitePanel from './InvitePanel'
 import MemberBib from './MemberBib'
 
 export default function GroupPage() {
@@ -10,6 +11,7 @@ export default function GroupPage() {
   return (
     <Page>
       <h1 className="text-4xl break-words">{group.name}</h1>
+      {me?.isAdmin && <InvitePanel group={group} />}
       <section className="flex flex-col gap-3">
         <h2 id="miembros" className="text-2xl">
           Miembros

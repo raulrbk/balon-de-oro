@@ -5,6 +5,7 @@ import type { GroupsApi } from '../features/groups/api'
 import GroupLayout from '../features/groups/GroupLayout'
 import GroupPage from '../features/groups/GroupPage'
 import HomePage from '../features/groups/HomePage'
+import JoinPage from '../features/groups/JoinPage'
 import NewGroupPage from '../features/groups/NewGroupPage'
 import { GroupsContext } from '../features/groups/queries'
 import type { AuthApi } from '../features/identity/auth'
@@ -48,6 +49,7 @@ export default function App({ auth, groups }: { auth: AuthApi; groups: GroupsApi
             <Route element={<RequireSession />}>
               <Route index element={<HomePage />} />
               <Route path="/grupos/nuevo" element={<NewGroupPage />} />
+              <Route path="/unirse/:token" element={<JoinPage />} />
               <Route path="/g/:groupId" element={<GroupLayout />}>
                 <Route index element={<GroupPage />} />
               </Route>

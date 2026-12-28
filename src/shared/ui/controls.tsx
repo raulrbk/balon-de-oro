@@ -27,6 +27,20 @@ export function ButtonLink({
   return <Link {...props} className={look(variant, className)} />
 }
 
+/** Para salir de la app. Dentro de ella se usa `ButtonLink` */
+export function ButtonAnchor({
+  variant,
+  className,
+  children,
+  ...props
+}: ComponentProps<'a'> & { variant: Variant }) {
+  return (
+    <a {...props} className={look(variant, className)}>
+      {children}
+    </a>
+  )
+}
+
 export function TextField({
   label,
   id,

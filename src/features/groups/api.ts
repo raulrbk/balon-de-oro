@@ -19,12 +19,31 @@ export interface Group extends GroupSummary {
   members: Member[]
 }
 
+export interface Invite {
+  token: string
+  expiresAt: string
+}
+
+export interface InvitePreview {
+  name: string
+  status: 'invited' | 'member' | 'removed'
+  /** Solo si ya estás dentro */
+  groupId: string | null
+}
+
 /** Todo lo que las pantallas pueden pedir sobre grupos. Si algo falla, lanza un `GroupError` */
 export interface GroupsApi {
   listGroups: () => Promise<GroupSummary[]>
   /** `null` si no existe o no es tuyo: la base de datos no distingue los dos casos */
   getGroup: (id: string) => Promise<Group | null>
   createGroup: (name: string, myName: string) => Promise<string>
+  /** El enlace vivo, o `null` si no hay o ha caducado. Solo para admins */
+  getInvite: (groupId: string) => Promise<Invite | null>
+  /** Crea un enlace. El anterior, si lo había, deja de servir */
+  renewInvite: (groupId: string) => Promise<void>
+  revokeInvite: (groupId: string) => Promise<void>
+  previewInvite: (token: string) => Promise<InvitePreview>
+  joinGroup: (token: string, myName: string) => Promise<string>
 }
 
 interface Result<T> {
@@ -73,5 +92,36 @@ export function createGroupsApi(client: AppClient): GroupsApi {
 
     createGroup: (name, myName) =>
       unwrap(client.rpc('create_group', { group_name: name, member_name: myName })),
+
+    getInvite: async (groupId) => {
+      const { data, error } = await client
+        .from('group_invites')
+        .select('token, expires_at')
+        .eq('group_id', groupId)
+        .maybeSingle()
+      if (error) throw toGroupError(error)
+      if (!data || new Date(data.expires_at) <= new Date()) return null
+      return { token: data.token, expiresAt: data.expires_at }
+    },
+
+    renewInvite: async (groupId) => {
+      await unwrap(client.rpc('renew_invite', { target_group: groupId }))
+    },
+
+    revokeInvite: async (groupId) => {
+      await unwrap(client.rpc('revoke_invite', { target_group: groupId }))
+    },
+
+    previewInvite: async (token) => {
+      const row = await unwrap(client.rpc('preview_invite', { invite_token: token }).single())
+      return {
+        name: row.group_name,
+        status: row.status as InvitePreview['status'],
+        groupId: row.group_id,
+      }
+    },
+
+    joinGroup: (token, myName) =>
+      unwrap(client.rpc('join_group', { invite_token: token, member_name: myName })),
   }
 }

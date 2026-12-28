@@ -11,6 +11,12 @@ export const jueves: Group = {
   ],
 }
 
+/** El mismo grupo, con Dani también de admin */
+export const asAdmin: Group = {
+  ...jueves,
+  members: jueves.members.map((member) => ({ ...member, isAdmin: true })),
+}
+
 /** Grupos de mentira para probar pantallas sin red. Por defecto, la persona no está en ninguno */
 export function fakeGroups(groups: Group[] = []) {
   return {
@@ -21,5 +27,12 @@ export function fakeGroups(groups: Group[] = []) {
       Promise.resolve(groups.find((group) => group.id === id) ?? null),
     ),
     createGroup: vi.fn<GroupsApi['createGroup']>(() => Promise.resolve('g-nuevo')),
+    getInvite: vi.fn<GroupsApi['getInvite']>(() => Promise.resolve(null)),
+    renewInvite: vi.fn<GroupsApi['renewInvite']>(() => Promise.resolve()),
+    revokeInvite: vi.fn<GroupsApi['revokeInvite']>(() => Promise.resolve()),
+    previewInvite: vi.fn<GroupsApi['previewInvite']>(() =>
+      Promise.resolve({ name: 'Los del jueves', status: 'invited', groupId: null }),
+    ),
+    joinGroup: vi.fn<GroupsApi['joinGroup']>(() => Promise.resolve('g1')),
   } satisfies GroupsApi
 }

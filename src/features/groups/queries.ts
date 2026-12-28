@@ -20,6 +20,22 @@ export function useGroup(id: string) {
   return useQuery({ queryKey: ['groups', id], queryFn: () => api.getGroup(id) })
 }
 
+export function useInvite(groupId: string) {
+  const api = useGroupsApi()
+  return useQuery({
+    queryKey: ['groups', groupId, 'invite'],
+    queryFn: () => api.getInvite(groupId),
+  })
+}
+
+export function useInvitePreview(token: string) {
+  const api = useGroupsApi()
+  return useQuery({
+    queryKey: ['groups', 'preview', token],
+    queryFn: () => api.previewInvite(token),
+  })
+}
+
 /** Una escritura que, al terminar, refresca todo lo que se sabe de los grupos */
 export function useGroupAction<Args extends unknown[], T>(action: (...args: Args) => Promise<T>) {
   const queryClient = useQueryClient()

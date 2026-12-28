@@ -145,12 +145,12 @@ Hereda los límites globales. Propios de este módulo:
       más de una hora.
 - [ ] Quien abre una ruta interior sin sesión vuelve a esa ruta tras entrar, con Google y con código.
 - [x] Un destino que apunta a otra web se ignora.
-- [ ] Un enlace a la app abierto desde WhatsApp permite entrar, en Android y en iPhone.
+- [x] Un enlace a la app abierto desde WhatsApp permite entrar, en Android y en iPhone.
 - [x] Sin sesión no se llega a ninguna pantalla interior, ni escribiendo la dirección a mano.
 - [x] Cerrar sesión funciona y el botón "atrás" no devuelve a una pantalla interior.
-- [ ] En la web publicada, entra con Google una persona que no es del equipo de Supabase.
-- [ ] En la web publicada, esa persona también entra con el código por email.
-- [ ] Entrar con Google y con código usando el mismo email lleva a la misma cuenta.
+- [x] En la web publicada, entra con Google una persona que no es del equipo de Supabase.
+- [x] En la web publicada, esa persona también entra con el código por email.
+- [x] Entrar con Google y con código usando el mismo email lleva a la misma cuenta.
 - [x] Las pantallas se manejan con teclado y cumplen el contraste de `design.md`.
 - [x] La política de privacidad se lee sin entrar y está enlazada desde el acceso.
 - [x] `npm run check` y los E2E pasan en CI.

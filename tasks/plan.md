@@ -1,6 +1,6 @@
 # Plan de implementación: identity
 
-Estado: **aprobado, fases 1 y 2 hechas** (2026-12-24)
+Estado: **terminado** (2026-12-28)
 Spec de origen: [spec/SPEC-identity.md](../spec/SPEC-identity.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -61,7 +61,7 @@ T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 ### Fase 3: Publicación
 - [x] T8: Push y PR (pide permiso)
 - [x] T9: Cuentas en la nube (las creas tú, con guía)
-- [ ] T10: Prueba con móviles reales y merge (pide permiso)
+- [x] T10: Prueba con móviles reales y merge (pide permiso)
 
 ## Qué necesito de ti
 

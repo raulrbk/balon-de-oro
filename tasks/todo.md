@@ -104,7 +104,7 @@ Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
 - **Depende de:** T8 y tus cuentas
 - **Archivos:** ninguno
 
-### [ ] T10: Prueba con móviles reales y merge (S) — pide permiso
+### [x] T10: Prueba con móviles reales y merge (S) — pide permiso
 - **Aceptación:**
   - [x] Merge a `main`, con tu permiso, y web real funcionando.
   - [x] Una persona ajena a tu equipo de Supabase entra con Google y con código, y con el mismo
@@ -115,5 +115,5 @@ Pantallas "Entrar", "Código" y "Dentro, sin grupo", con cerrar sesión.
 - **Archivos:** ninguno
 
 ### Control final
-- [ ] Todos los criterios de éxito de `SPEC-identity.md` están marcados.
-- [ ] El spec pasa a "implementado" y empieza el de `groups`, con la tabla de invitaciones.
+- [x] Todos los criterios de éxito de `SPEC-identity.md` están marcados.
+- [x] El spec pasa a "implementado" y empieza el de `groups`, con la tabla de invitaciones.

@@ -1,6 +1,6 @@
 # Spec: identity — V1
 
-Estado: **aprobado** (2026-12-24)
+Estado: **implementado** (2026-12-28)
 Módulo: `identity` (ver [capability-map.md](capability-map.md)). Depende de: `platform`
 
 ## Objetivo
@@ -143,7 +143,7 @@ Hereda los límites globales. Propios de este módulo:
 - [x] La sesión sigue activa tras recargar y tras cerrar y abrir el navegador.
 - [x] Abrir la app sin conexión con la sesión iniciada no obliga a volver a entrar, aunque haya pasado
       más de una hora.
-- [ ] Quien abre una ruta interior sin sesión vuelve a esa ruta tras entrar, con Google y con código.
+- [x] Quien abre una ruta interior sin sesión vuelve a esa ruta tras entrar, con Google y con código.
 - [x] Un destino que apunta a otra web se ignora.
 - [x] Un enlace a la app abierto desde WhatsApp permite entrar, en Android y en iPhone.
 - [x] Sin sesión no se llega a ninguna pantalla interior, ni escribiendo la dirección a mano.

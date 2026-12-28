@@ -63,7 +63,7 @@ T5 + T6 + T7 + T8 ─ T9 E2E ─ T10 PR ─ T11 Tablas en la nube ─ T12 Prueba
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 3: Publicación
-- [ ] T10: Push y PR (pide permiso)
+- [x] T10: Push y PR (pide permiso)
 - [ ] T11: Tablas en la nube (pide permiso y tu login en Supabase)
 - [ ] T12: Prueba con WhatsApp y merge (pide permiso)
 

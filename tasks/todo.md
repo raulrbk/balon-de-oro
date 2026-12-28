@@ -100,9 +100,9 @@ explicación de qué se hizo y por qué.
 
 ## Fase 3: Publicación
 
-### [ ] T10: Push y PR (S) — pide permiso
+### [x] T10: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [ ] El diff está revisado, sin secretos, y la CI está en verde.
+  - [x] El diff está revisado, sin secretos, y la CI está en verde.
 - **Verificar:** estado de la CI en GitHub.
 - **Depende de:** Control B y tu permiso
 - **Archivos:** `README.md`

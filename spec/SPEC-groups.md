@@ -1,6 +1,6 @@
 # Spec: groups — V1
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-28)
 Módulo: `groups` (ver [capability-map.md](capability-map.md)). Depende de: `identity`
 
 ## Objetivo
@@ -16,9 +16,9 @@ de WhatsApp, sin pedirle el email a nadie. Y que ningún grupo vea nada de otro.
 - Como admin, nombro a otro admin y saco a quien no debería estar.
 - Como persona con dos grupos, cambio de uno a otro sin que se mezclen.
 
-## Cambios en el modelo de datos (para aprobar)
+## Cambios en el modelo de datos
 
-Es el primer módulo con tablas. Al aprobar este spec, `data-model.md` pasa a la revisión 4 con esto.
+Es el primer módulo con tablas. Están recogidos en la revisión 4 de [data-model.md](data-model.md).
 
 ### Tabla nueva: `group_invites`
 
@@ -70,6 +70,7 @@ Las escrituras pasan por funciones que comprueban los permisos. Desde la app no 
 | `join_group(token, tu_nombre)` | Cualquiera con sesión y el enlace | Crea tu ficha. Repetirlo no duplica nada |
 | `set_group_admin(ficha, sí/no)` | Admin | Nombra o quita un admin. El grupo nunca se queda sin ninguno |
 | `remove_member(ficha)` | Admin | Quita el acceso a esa persona. La ficha se da de baja, no se borra, para no romper el historial |
+| `readmit_member(ficha)` | Admin | Devuelve el acceso a una persona expulsada |
 
 - **Un enlace inválido, caducado o anulado da la misma respuesta**, para no dar pistas.
 - **Quien fue expulsado no vuelve con el enlace** por su cuenta: lo tiene que readmitir un admin.
@@ -170,8 +171,8 @@ Hereda los límites globales. Propios de este módulo:
 - Enlaces personales o con número máximo de usos: más complejidad sin una necesidad clara.
 - Envío automático de WhatsApp: exige una cuenta de empresa y se paga por mensaje.
 
-## Open Questions
+## Decisiones del autor (2026-12-28)
 
-1. **¿Quién puede invitar?** Se recomienda solo los admins: el enlace da acceso al grupo.
-2. **¿Un máximo de 5 grupos creados por cuenta?** La web es pública y cualquiera puede crear grupos.
-   El límite frena abusos y no impide unirse a más.
+- **Solo los admins invitan**, porque el enlace da acceso al grupo.
+- **Máximo de 5 grupos creados por cuenta.** No limita a cuántos te puedes unir.
+- **`players` se crea en este módulo**, con lo básico.

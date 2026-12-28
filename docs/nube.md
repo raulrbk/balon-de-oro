@@ -61,12 +61,13 @@ En [Google Cloud](https://console.cloud.google.com/auth/overview), con la cuenta
 3. En [Clients](https://console.cloud.google.com/auth/clients), crear uno de tipo **Web application**:
    - **Authorized JavaScript origins:** `https://balon-de-oro-two.vercel.app`
    - **Authorized redirect URIs:** `https://xmsiyushoacwhudxqktp.supabase.co/auth/v1/callback`
-4. Para probar antes del merge, apuntar las cuentas en
-   [Audience](https://console.cloud.google.com/auth/audience) → **Test users**. En modo de prueba solo
-   entran esas.
-5. Tras el merge, rellenar en [Branding](https://console.cloud.google.com/auth/branding) la página
-   principal, `https://balon-de-oro-two.vercel.app`, y la política de privacidad,
-   `https://balon-de-oro-two.vercel.app/privacidad`. Después, **Publish app** en *Audience*.
+4. No hace falta apuntar **Test users** ni publicar para que entre la gente. Google
+   [exceptúa](https://support.google.com/cloud/answer/15549945) a las apps que solo piden nombre, email
+   y perfil. Si algún día se pide otro permiso, la excepción deja de valer.
+5. Opcional, tras el merge: rellenar en [Branding](https://console.cloud.google.com/auth/branding) la
+   página principal, `https://balon-de-oro-two.vercel.app`, y la política de privacidad,
+   `https://balon-de-oro-two.vercel.app/privacidad`, y pulsar **Publish app** en
+   [Audience](https://console.cloud.google.com/auth/audience).
 6. Copiar el *Client ID* y el *Client Secret* en
    [Supabase → Providers → Google](https://supabase.com/dashboard/project/xmsiyushoacwhudxqktp/auth/providers) y activarlo.
 

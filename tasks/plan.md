@@ -79,7 +79,6 @@ T5 + T6 + T7 ─ T8 PR ─ T9 Cuentas en la nube ─ T10 Prueba real y merge
 | Google no deja entrar dentro del navegador de WhatsApp | Alto | Se prueba en T10 con los dos móviles. La alternativa es el código |
 | La web real se queda en blanco si se hace el merge sin las variables de Supabase | Alto | T9 va antes del merge, y se comprueba la web de prueba |
 | La pantalla de Google enseña la dirección de Supabase, no "Balón de Oro" | Medio | Es una consecuencia de no tener dominio propio. Avisar a los amigos. Se comprueba en T10 |
-| Google limita el acceso a usuarios de prueba mientras la app no esté publicada en su panel | Medio | Publicarla en T9. Solo se piden nombre y email |
 | Los códigos acaban en spam | Medio | Google es el botón principal y la pantalla del código recuerda mirar en spam |
 | En la nube los códigos pueden venir con 8 cifras | Bajo | Fijar 6 en T9, igual que en local |
 | Levantar Supabase alarga la CI | Bajo | Arrancar solo los servicios necesarios y medir el tiempo en T5 |

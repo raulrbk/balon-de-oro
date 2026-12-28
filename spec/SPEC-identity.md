@@ -79,8 +79,8 @@ Siguen [design.md](design.md).
    y "Cambiar email".
 3. **Dentro, sin grupo:** saluda, explica que hay que pedir al admin que añada ese email y enseña
    con qué email se ha entrado. Lleva "Cerrar sesión". El módulo `groups` la sustituirá.
-4. **Privacidad** (`/privacidad`): se lee sin entrar. Google la exige para que cualquiera pueda usar
-   su botón. Cada módulo que guarde datos nuevos la actualiza.
+4. **Privacidad** (`/privacidad`): se lee sin entrar. Explica qué se guarda y cómo borrarlo, y Google la
+   pide para publicar la app en su panel. Cada módulo que guarde datos nuevos la actualiza.
 
 **Estados que deben existir:** cargando la sesión, enviando, código incorrecto, código caducado,
 demasiados intentos, sin conexión y ventana de Google cerrada. Cada mensaje dice qué hacer.

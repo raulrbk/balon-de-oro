@@ -109,9 +109,9 @@ explicación de qué se hizo y por qué.
 
 ### [ ] T11: Tablas en la nube (S) — pide permiso y tu login
 - **Aceptación:**
-  - [ ] Ves la lista de cambios antes de aplicarla, con `--dry-run`.
-  - [ ] Las tablas y funciones están en el proyecto `balon-de-oro`. `Balon_de_lata` no se toca.
-  - [ ] El revisor de seguridad de Supabase no da avisos sin explicar.
+  - [x] Ves la lista de cambios antes de aplicarla, con `--dry-run`.
+  - [x] Las tablas y funciones están en el proyecto `balon-de-oro`. `Balon_de_lata` no se toca.
+  - [x] El revisor de seguridad de Supabase no da avisos sin explicar.
 - **Verificar:** la web de prueba permite crear un grupo.
 - **Depende de:** T10 y tu permiso
 - **Archivos:** `docs/nube.md`

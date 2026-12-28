@@ -79,3 +79,23 @@ Dos variables, en *Production* y *Preview*. Las dos son públicas:
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: la clave `sb_publishable_…` del proyecto
 
 Se leen al compilar, así que un cambio no se nota hasta el siguiente despliegue.
+
+## 6. Supabase: tablas y funciones
+
+Los cambios de base de datos se escriben en `supabase/migrations/`, se prueban en local y se aplican a
+la nube **antes** del merge que los usa. Hace falta haber iniciado sesión con `npx supabase login`.
+
+```bash
+npx supabase db push --dry-run --remote=xmsiyushoacwhudxqktp   # enseña la lista, no cambia nada
+npx supabase db push --remote=xmsiyushoacwhudxqktp             # la aplica, tras confirmar
+```
+
+El identificador va siempre escrito, para no aplicar nada en otro proyecto. Los datos de prueba de
+`seed.sql` no se suben. La web de prueba de cada PR y la web real comparten esta base de datos.
+
+Avisos del [revisor de seguridad](https://supabase.com/dashboard/project/xmsiyushoacwhudxqktp/advisors/security)
+que son esperables:
+
+- **Funciones `SECURITY DEFINER` que puede ejecutar quien tiene sesión.** Es el diseño: las tablas no
+  se escriben directamente, y cada función comprueba quién la llama. Lo cubren los tests pgTAP.
+- **Contraseñas filtradas sin comprobar.** La app no usa contraseñas.

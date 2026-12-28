@@ -12,9 +12,9 @@ Uso principal desde el móvil.
 | Module id | Responsabilidad | Depende de | Versión |
 |---|---|---|---|
 | `platform` | Scaffold, tooling (lint, format, tests, CI), Supabase local, deploy | — | V1 |
-| `identity` | Login por magic link, sesión, logout | platform | V1 |
-| `groups` | Crear grupo, admins por grupo, cambiar de grupo activo, aislamiento RLS entre grupos | identity | V1 |
-| `roster` | Plantilla del grupo, invitados sin cuenta, vinculación por email | groups | V1 |
+| `identity` | Login con Google o código por email, sesión, logout | platform | V1 |
+| `groups` | Crear grupo, admins por grupo, cambiar de grupo activo, enlace de invitación por WhatsApp, aislamiento RLS entre grupos | identity | V1 |
+| `roster` | Plantilla del grupo, invitados sin cuenta, vinculación por email o por invitación | groups | V1 |
 | `seasons` | Temporadas por grupo, temporada activa, pesos de puntuación configurables | groups | V1 |
 | `matches` | Registrar partido + alineaciones, historial de partidos | roster, seasons | V1 |
 | `mvp-voting` | Voto MVP anónimo, solo quien jugó, cierre por plazo | matches | V1 |
@@ -35,7 +35,7 @@ spec en `spec/SPEC-<module-id>.md`, y este mapa es el índice.
 - Un admin registra un partido completo desde el móvil en < 2 minutos.
 - ≥ 15 de 20 jugadores votan el MVP en al menos un partido de prueba.
 - Ningún usuario puede ver quién votó a quién (verificado por tests de RLS).
-- Un email que no está en la plantilla no ve ningún dato.
+- Un email que no está en la plantilla ni tiene una invitación válida no ve ningún dato.
 - Un miembro de un grupo no puede ver ni escribir datos de otro grupo (verificado por tests de RLS).
 - El grupo usa la app en 2–3 partidos reales y da el "listo".
 

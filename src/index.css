@@ -1,12 +1,47 @@
 @import 'tailwindcss';
 
-/* Tokens provisionales: la fase de diseño, antes de `identity`, fijará los definitivos */
+/* Tokens de spec/design.md. La paleta de Tailwind se vacía para que solo existan estos colores */
 @theme {
-  --color-pitch: #14120b;
-  --color-gold: #d4af37;
-  --color-muted: #b3ab95;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-cesped: #1f7a4d;
+  --color-cesped-sombra: #1a7046;
+  --color-cesped-luz: #268a58;
+  --color-noche: #10492e;
+  --color-banquillo: #0b3420;
+  --color-tinta: #10261b;
+  --color-tinta-suave: #3f5a4b;
+  --color-papel: #f7faf5;
+  --color-peto-a: #ff7a1a;
+  --color-peto-b: #14365f;
+  --color-peto-b-carta: #1c4a86;
+  --color-oro: #ffcf33;
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --radius-control: 6px;
 }
 
 body {
-  @apply bg-pitch text-white antialiased;
+  @apply bg-cesped font-sans font-medium text-white antialiased;
+}
+
+h1,
+h2 {
+  @apply font-display font-bold;
+}
+
+/* Foco visible sobre césped y sobre papel: anillo claro con borde oscuro */
+:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-tinta);
+}
+
+/* Franjas del césped recién cortado */
+@utility mown-grass {
+  background: repeating-linear-gradient(
+    var(--color-cesped) 0 88px,
+    var(--color-cesped-sombra) 88px 176px
+  );
 }

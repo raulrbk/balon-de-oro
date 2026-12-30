@@ -69,7 +69,7 @@ Foto:    M26 9H32C39 21 61 21 68 9H74L78 27C80 36 85 42 91 44V79L50 87L9 79V44C1
 Banda:   M3 78L50 87L97 78V85L50 94L3 85z
 ```
 
-- **Contenido en V1:** foto, nombre o apodo y posición. Las valoraciones llegan con `player-cards` (V2).
+- **Contenido en V1:** foto, nombre y posición. Las valoraciones llegan con `player-cards` (V2).
 - **Elegida:** borde blanco más grueso.
 - **Peto dorado:** quien va primero en el ranking, con la marca "1.º". Necesita `standings`, así
   que se añade al construir ese módulo, no en `matches`.
@@ -103,7 +103,7 @@ dice cuántos partidos le faltan.
 
 ## Pendiente de decidir
 
-- **Fotos con fondo.** Una foto normal enseña su fondo dentro del peto. Recortar a la persona queda
+- **Fotos con fondo.** Decidido en `roster`: se quita en el móvil y cada persona elige si lo prefiere
   mejor, pero hay que elegir cómo. Se decide en el spec de `roster`.
 - **Arrastrar cartas**, como extra y nunca como única forma. Se decide en el spec de `matches`.
 - **Suplentes:** el prototipo aún no enseña cómo se eligen. Se diseña en el spec de `matches`.

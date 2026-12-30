@@ -1,6 +1,6 @@
 # Spec: roster — V1
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-30)
 Módulo: `roster` (ver [capability-map.md](capability-map.md)). Depende de: `groups`
 
 ## Objetivo
@@ -18,9 +18,9 @@ amigos que juegan sin cuenta. Es lo que necesita `matches` para montar una aline
 
 ## Lo que se simplifica respecto al modelo aprobado
 
-La invitación por WhatsApp deja sin sentido dos campos previstos en `data-model.md`:
+La invitación por WhatsApp deja sin sentido dos campos previstos en el modelo:
 
-| Campo | Propuesta | Motivo |
+| Campo | Decisión | Motivo |
 |---|---|---|
 | `players.email` | **No se crea** | Servía para vincular la cuenta con la ficha. Ahora lo hace el enlace. Así no se guardan emails de personas que no han entrado nunca |
 | `players.nickname` | **No se crea** | Hay un solo nombre, el que ven tus amigos. Cada uno escribe su nombre o su apodo |
@@ -35,7 +35,7 @@ La carta enseña la foto dentro del peto. Con una foto normal, se cuela el fondo
 | **B. Quitar el fondo en el propio móvil** | Aspecto de cromo. Gratis. La foto original no sale del móvil | Se descargan unos 3,5 MB la primera vez, solo a quien pone foto. El recorte falla a veces en el pelo o con mala luz |
 | C. Servicio externo que recorta | El mejor recorte | Se paga por foto y se envían fotos de tus amigos a otra empresa |
 
-**Se propone B, con A como salida:** la app quita el fondo, enseña la carta y deja elegir entre "Sin
+**Se elige B, con A como salida:** la app quita el fondo, enseña la carta y deja elegir entre "Sin
 fondo" y "Con fondo". Si el móvil no puede recortar, se sigue con la foto tal cual.
 
 - Se usa [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter), de
@@ -47,7 +47,7 @@ fondo" y "Con fondo". Si el móvil no puede recortar, se sigue con la foto tal c
 
 ## Cambios en el modelo de datos
 
-Al aprobar este spec, `data-model.md` pasa a la revisión 5.
+Recogidos en la revisión 5 de [data-model.md](data-model.md).
 
 **Columnas nuevas en `players`:**
 
@@ -156,10 +156,8 @@ Hereda los límites globales. Propios de este módulo:
 - Retocar el recorte a mano o mover la foto con los dedos: se valora tras usarlo.
 - Salirse de un grupo y borrar la cuenta: van en `player-profile`.
 
-## Open Questions
+## Decisiones del autor (2026-12-30)
 
-1. **¿Qué opción de fotos?** Se recomienda B: quitar el fondo en el móvil, con la foto tal cual como
-   alternativa.
-2. **¿Enlace personal para dar su ficha a un invitado?** Se recomienda, en lugar de elegir el nombre
-   de una lista.
-3. **¿Un solo nombre, sin apodo aparte ni email?** Se recomienda.
+- **Fotos: opción B**, quitar el fondo en el móvil, con la foto tal cual como alternativa.
+- **Enlace personal** para dar su ficha a un invitado.
+- **Un solo nombre**, sin apodo aparte ni email.

@@ -166,6 +166,7 @@ export type Database = {
         Args: { member_name: string; member_position: string; target_group: string }
         Returns: string
       }
+      claim_player: { Args: { invite_token: string }; Returns: string }
       clear_player_photo: { Args: { target_player: string }; Returns: string }
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
       join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
@@ -177,10 +178,21 @@ export type Database = {
           status: string
         }[]
       }
+      preview_player_invite: {
+        Args: { invite_token: string }
+        Returns: {
+          group_name: string
+          own_photo: string
+          player_name: string
+          player_position: string
+          replaces: boolean
+        }[]
+      }
       readmit_member: { Args: { target_player: string }; Returns: undefined }
       remove_member: { Args: { target_player: string }; Returns: undefined }
       rename_group: { Args: { new_name: string; target_group: string }; Returns: undefined }
       renew_invite: { Args: { target_group: string }; Returns: string }
+      renew_player_invite: { Args: { target_player: string }; Returns: string }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
       set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }

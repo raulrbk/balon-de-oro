@@ -6,6 +6,7 @@ import type { Member } from '../groups/api'
 import { useOpenGroup } from '../groups/groupContext'
 import { messageFor, PROBLEM_MESSAGES } from '../groups/problems'
 import { useGroupAction, useGroupsApi, usePhotoLinks } from '../groups/queries'
+import GuestInvite from './GuestInvite'
 import PhotoEditor from './PhotoEditor'
 import PositionPicker from './PositionPicker'
 import { POSITION_NAMES } from './positions'
@@ -56,6 +57,9 @@ export default function PlayerPage() {
             {player.position ? POSITION_NAMES[player.position].name : 'Sin posición'}
           </p>
         </>
+      )}
+      {me?.isAdmin && player.isActive && !player.userId && (
+        <GuestInvite group={group} player={player} />
       )}
       {back}
     </Page>

@@ -31,10 +31,10 @@ export default function SettingsPage() {
       </section>
       {removed.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 id="expulsados" className="text-2xl">
-            Expulsados
+          <h2 id="de-baja" className="text-2xl">
+            De baja
           </h2>
-          <ul aria-labelledby="expulsados" className="flex flex-col gap-2">
+          <ul aria-labelledby="de-baja" className="flex flex-col gap-2">
             {removed.map((member) => (
               <RemovedRow key={member.id} member={member} />
             ))}
@@ -122,6 +122,17 @@ function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
   const setAdmin = useGroupAction(api.setAdmin)
   const remove = useGroupAction(api.removeMember)
   const busy = setAdmin.isPending || remove.isPending
+  const removal = member.userId
+    ? {
+        action: 'Expulsar',
+        confirm: 'Sí, expulsar',
+        warning: `${member.name} dejará de ver el grupo y no podrá volver con el enlace. Podrás readmitir a esta persona.`,
+      }
+    : {
+        action: 'Dar de baja',
+        confirm: 'Sí, dar de baja',
+        warning: `${member.name} dejará de salir en la plantilla. Su ficha se guarda y podrás readmitirla.`,
+      }
 
   return (
     <li className="flex flex-col gap-3 rounded-control bg-noche p-3">
@@ -162,13 +173,13 @@ function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
         )}
         {!isMe && (
           <ConfirmButton
-            label={`Expulsar a ${member.name}`}
-            warning={`${member.name} dejará de ver el grupo y no podrá volver con el enlace. Podrás readmitir a esta persona.`}
-            confirmText="Sí, expulsar"
+            label={`${removal.action} a ${member.name}`}
+            warning={removal.warning}
+            confirmText={removal.confirm}
             busy={busy}
             onConfirm={() => remove.mutate([member.id])}
           >
-            Expulsar
+            {removal.action}
           </ConfirmButton>
         )}
       </div>

@@ -13,6 +13,7 @@ import type { AuthApi } from '../features/identity/auth'
 import { readDestination } from '../features/identity/destination'
 import { AuthContext, useAuth, useSession } from '../features/identity/session'
 import SignInPage from '../features/identity/SignInPage'
+import ClaimPage from '../features/roster/ClaimPage'
 import NewGuestPage from '../features/roster/NewGuestPage'
 import PlayerPage from '../features/roster/PlayerPage'
 import { createQueryClient } from '../shared/lib/queryClient'
@@ -66,6 +67,7 @@ export default function App({ auth, groups }: { auth: AuthApi; groups: GroupsApi
             <Route element={<RequireSession />}>
               <Route index element={<HomePage />} />
               <Route path="/grupos/nuevo" element={<NewGroupPage />} />
+              <Route path="/ficha/:token" element={<ClaimPage />} />
               <Route path="/unirse/:token" element={<JoinPage />} />
               <Route path="/g/:groupId" element={<GroupLayout />}>
                 <Route index element={<GroupPage />} />

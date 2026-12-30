@@ -36,6 +36,22 @@ export function useInvitePreview(token: string) {
   })
 }
 
+export function usePlayerInvite(memberId: string) {
+  const api = useGroupsApi()
+  return useQuery({
+    queryKey: ['groups', 'player-invite', memberId],
+    queryFn: () => api.getPlayerInvite(memberId),
+  })
+}
+
+export function usePlayerInvitePreview(token: string) {
+  const api = useGroupsApi()
+  return useQuery({
+    queryKey: ['player-invite-preview', token],
+    queryFn: () => api.previewPlayerInvite(token),
+  })
+}
+
 /**
  * Enlaces de las fotos de un grupo. Se reutilizan 50 de los 60 minutos que duran: pedirlos en cada
  * refresco haría parpadear las fotos y gastaría datos.

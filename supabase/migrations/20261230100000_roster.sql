@@ -64,6 +64,14 @@ language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from private.player_of_photo(photo) p
     where private.is_group_admin(p.group_id) or (p.is_active and p.user_id = (select auth.uid()))
+  )
+  -- Restos de una ficha que ya no existe: los puede limpiar cualquiera del grupo
+  or exists (
+    select 1 from public.groups g
+    where array_length(string_to_array(photo, '/'), 1) = 3
+      and g.id::text = split_part(photo, '/', 1)
+      and private.is_group_member(g.id)
+      and not exists (select 1 from public.players p where p.id::text = split_part(photo, '/', 2))
   );
 $$;
 

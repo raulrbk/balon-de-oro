@@ -78,9 +78,19 @@ test('si eres el único admin, explica por qué no puedes dejarlo', async () => 
 test('se puede readmitir a quien se expulsó', async () => {
   const group = { ...asAdmin, members: [...asAdmin.members, { ...beto, isActive: false }] }
   const { groups } = renderApp('/g/g1/ajustes', signedIn, fakeGroups([group]))
-  const removed = await screen.findByRole('list', { name: 'Expulsados' })
+  const removed = await screen.findByRole('list', { name: 'De baja' })
   await userEvent.click(within(removed).getByRole('button', { name: 'Readmitir a Beto' }))
   expect(groups.readmitMember).toHaveBeenCalledWith('p3')
+})
+
+test('a un invitado se le da de baja, y no se le puede hacer admin', async () => {
+  const guest = { ...beto, userId: null, name: 'Rubén' }
+  const group = { ...asAdmin, members: [...asAdmin.members, guest] }
+  const { groups } = renderApp('/g/g1/ajustes', signedIn, fakeGroups([group]))
+  await click('Dar de baja a Rubén')
+  await click('Sí, dar de baja')
+  expect(groups.removeMember).toHaveBeenCalledWith('p3')
+  expect(screen.queryByRole('button', { name: 'Hacer admin a Rubén' })).not.toBeInTheDocument()
 })
 
 test('anular el enlace y cambiarlo por otro piden confirmación', async () => {

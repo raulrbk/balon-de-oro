@@ -1,6 +1,6 @@
 begin;
 \ir util/fixtures.psql
-select plan(27);
+select plan(30);
 -- En A: Ana (admin) ...a, Beto ...b, Carla ...c. En B: Diego (admin) ...d. "sin-grupo" es ...e
 insert into public.players (id, group_id, display_name) values
   ('aaaaaaaa-0000-0000-0000-0000000000ff', 'aaaaaaaa-0000-0000-0000-000000000000', 'Rubén');
@@ -30,6 +30,10 @@ select lives_ok($$select pg_temp.upload('aaaaaaaa-0000-0000-0000-000000000000/aa
 select throws_ok($$select pg_temp.upload('aaaaaaaa-0000-0000-0000-000000000000/aaaaaaaa-0000-0000-0000-00000000000b/2.webp')$$, '42501', 'new row violates row-level security policy for table "objects"', 'pero no la de alguien con cuenta');
 select results_eq($$select count(*)::int from storage.objects where bucket_id = 'fotos'$$, $$values (2)$$, 'quien está en el grupo ve sus fotos');
 select results_eq($$select private.can_remove_photo('aaaaaaaa-0000-0000-0000-000000000000/aaaaaaaa-0000-0000-0000-00000000000b/1.webp')$$, $$values (true)$$, 'un admin puede quitar cualquier foto de su grupo');
+
+select results_eq($$select private.can_remove_photo('aaaaaaaa-0000-0000-0000-000000000000/cccccccc-0000-0000-0000-000000000000/1.webp')$$, $$values (true)$$, 'los restos de una ficha borrada los limpia cualquiera del grupo');
+select results_eq($$select private.can_remove_photo('bbbbbbbb-0000-0000-0000-000000000000/cccccccc-0000-0000-0000-000000000000/1.webp')$$, $$values (false)$$, 'pero no los de otro grupo');
+select results_eq($$select private.can_remove_photo('bbbbbbbb-0000-0000-0000-000000000000/bbbbbbbb-0000-0000-0000-00000000000d/1.webp')$$, $$values (false)$$, 'ni las fotos de una ficha viva de otro grupo');
 
 -- Quien no está en el grupo no las ve, ni pidiéndolas por su nombre
 reset role;

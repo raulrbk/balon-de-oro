@@ -9,6 +9,11 @@ const EXTENSIONS: Record<string, string> = {
 
 const bucket = (client: AppClient) => client.storage.from('fotos')
 
+/** Si falla queda un archivo suelto y pequeño, que nadie enseña: no es motivo para dar un error */
+export async function deletePhotoFile(client: AppClient, path: string) {
+  await bucket(client).remove([path])
+}
+
 /** Sube la foto y la pone en la ficha. La anterior se borra al final, cuando ya no se usa */
 export async function savePhoto(client: AppClient, groupId: string, playerId: string, photo: Blob) {
   // Un nombre nuevo cada vez: así ningún móvil enseña la anterior por tenerla guardada
@@ -24,12 +29,11 @@ export async function savePhoto(client: AppClient, groupId: string, playerId: st
     target_player: playerId,
     photo: path,
   })
-  // Si falla el borrado queda un archivo suelto y pequeño. No es motivo para dar un error
   if (error) {
-    await bucket(client).remove([path])
+    await deletePhotoFile(client, path)
     throw toGroupError(error)
   }
-  if (previous) await bucket(client).remove([previous])
+  if (previous) await deletePhotoFile(client, previous)
 }
 
 export async function removePhoto(client: AppClient, playerId: string) {
@@ -37,5 +41,5 @@ export async function removePhoto(client: AppClient, playerId: string) {
     target_player: playerId,
   })
   if (error) throw toGroupError(error)
-  if (previous) await bucket(client).remove([previous])
+  if (previous) await deletePhotoFile(client, previous)
 }

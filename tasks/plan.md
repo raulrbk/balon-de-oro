@@ -1,6 +1,6 @@
 # Plan de implementación: roster
 
-Estado: **aprobado** (2026-12-30)
+Estado: **aprobado, fases 1 y 2 hechas** (2026-12-30)
 Spec de origen: [spec/SPEC-roster.md](../spec/SPEC-roster.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -45,14 +45,14 @@ T6 + T8 ─ T9 Privacidad y avisos ─ T10 E2E ─ T11 PR ─ T12 Nube ─ T13 P
 **Control A:** ves tus fotos recortadas, dentro de la carta, y decides si seguimos con la opción B.
 
 ### Fase 2: Pantallas
-- [ ] T3: La carta y la plantilla por líneas
-- [ ] T4: Editar nombre y posición
-- [ ] T5: Poner una foto
-- [ ] T6: Quitar el fondo
-- [ ] T7: Añadir invitados
-- [ ] T8: Enlace personal
-- [ ] T9: Privacidad y avisos
-- [ ] T10: E2E
+- [x] T3: La carta y la plantilla por líneas
+- [x] T4: Editar nombre y posición
+- [x] T5: Poner una foto
+- [x] T6: Quitar el fondo
+- [x] T7: Añadir invitados
+- [x] T8: Enlace personal
+- [x] T9: Privacidad y avisos
+- [x] T10: E2E
 
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 

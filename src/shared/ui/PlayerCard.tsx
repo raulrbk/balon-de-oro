@@ -112,7 +112,7 @@ export default function PlayerCard({
         fontSize={size}
       >
         {lines.map((line, i) => (
-          <tspan key={i} x="50" y={(lines.length === 1 ? 109 : 105) + i * 11}>
+          <tspan key={i} x="50" y={(lines.length === 1 ? 109 : 103) + i * 10}>
             {line}
           </tspan>
         ))}
@@ -120,9 +120,9 @@ export default function PlayerCard({
       {position && (
         <text
           x="50"
-          y={lines.length === 1 ? 120 : 124}
+          y={lines.length === 1 ? 119.5 : 121}
           textAnchor="middle"
-          className={`text-[8.5px] font-bold ${colors.text}`}
+          className={`text-[8px] font-bold ${colors.text}`}
         >
           {position}
         </text>

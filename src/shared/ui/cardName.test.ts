@@ -6,7 +6,7 @@ test('un nombre corto va en una línea grande', () => {
 })
 
 test('un nombre largo se reparte en dos líneas por los espacios', () => {
-  expect(fitName('Alejandro Fernández')).toEqual({ lines: ['Alejandro', 'Fernández'], size: 13 })
+  expect(fitName('Alejandro Fernández')).toEqual({ lines: ['Alejandro', 'Fernández'], size: 12 })
   expect(fitName('Juan Carlos de la Fuente').lines).toEqual(['Juan Carlos', 'de la Fuente'])
 })
 

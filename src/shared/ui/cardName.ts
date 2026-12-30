@@ -13,5 +13,5 @@ export function fitName(name: string): { lines: string[]; size: number } {
     .slice(1)
     .map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')] as const)
     .sort((a, b) => Math.abs(a[0].length - a[1].length) - Math.abs(b[0].length - b[1].length))
-  return { lines: (halves[0] ?? [name]).map(cut), size: 13 }
+  return { lines: (halves[0] ?? [name]).map(cut), size: 12 }
 }

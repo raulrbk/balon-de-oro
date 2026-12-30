@@ -20,7 +20,7 @@ select results_eq($$select count(*)::int from public.player_invites$$, $$values 
 select results_eq($$select expires_at = now() + interval '7 days' from public.player_invites$$, $$values (true)$$, 'caduca a los 7 días');
 
 reset role;
-update public.player_invites set token = 'ruben';
+update public.player_invites set token = 'ruben' where player_id = 'aaaaaaaa-0000-0000-0000-0000000000f1';
 insert into public.player_invites (player_id, token, expires_at) values ('aaaaaaaa-0000-0000-0000-0000000000f2', 'santi', now() + interval '1 day');
 
 -- Mirarlo

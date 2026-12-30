@@ -103,8 +103,8 @@ dice cuántos partidos le faltan.
 
 ## Pendiente de decidir
 
-- **Fotos con fondo.** Decidido en `roster`: se quita en el móvil y cada persona elige si lo prefiere
-  mejor, pero hay que elegir cómo. Se decide en el spec de `roster`.
+- **Fotos con fondo.** Decidido en [roster](SPEC-roster.md): se quita en el móvil, y cada persona elige
+  si prefiere la foto con fondo o sin él.
 - **Arrastrar cartas**, como extra y nunca como única forma. Se decide en el spec de `matches`.
 - **Suplentes:** el prototipo aún no enseña cómo se eligen. Se diseña en el spec de `matches`.
 - **Más de un líder:** qué pasa con el peto dorado si hay empate en el primer puesto. Se decide en

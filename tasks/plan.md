@@ -1,6 +1,6 @@
 # Plan de implementación: roster
 
-Estado: **propuesto**
+Estado: **aprobado** (2026-12-30)
 Spec de origen: [spec/SPEC-roster.md](../spec/SPEC-roster.md)
 Detalle de cada tarea: [todo.md](todo.md)
 

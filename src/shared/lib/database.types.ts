@@ -82,6 +82,39 @@ export type Database = {
         }
         Relationships: []
       }
+      player_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          player_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          player_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          player_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'player_invites_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: true
+            referencedRelation: 'players'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       players: {
         Row: {
           created_at: string
@@ -89,6 +122,8 @@ export type Database = {
           group_id: string
           id: string
           is_active: boolean
+          photo_path: string | null
+          preferred_position: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -98,6 +133,8 @@ export type Database = {
           group_id: string
           id?: string
           is_active?: boolean
+          photo_path?: string | null
+          preferred_position?: string | null
           user_id?: string | null
         }
         Update: {
@@ -106,6 +143,8 @@ export type Database = {
           group_id?: string
           id?: string
           is_active?: boolean
+          photo_path?: string | null
+          preferred_position?: string | null
           user_id?: string | null
         }
         Relationships: [

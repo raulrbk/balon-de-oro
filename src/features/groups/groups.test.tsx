@@ -61,6 +61,31 @@ test('la plantilla va por líneas, con "Sin posición" al final y la marca de in
   )
 })
 
+test('recuerda completar la ficha, y se puede cerrar para siempre', async () => {
+  const groups = fakeGroups([jueves])
+  const { unmount } = renderApp('/g/g1', signedIn, groups)
+  expect(await screen.findByText('A tu carta le falta tu foto y tu posición.')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Completar mi ficha' })).toHaveAttribute(
+    'href',
+    '/g/g1/fichas/p2',
+  )
+  await click('button', 'Ahora no')
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+
+  unmount()
+  renderApp('/g/g1', signedIn, groups)
+  expect(await screen.findByRole('region', { name: 'Plantilla' })).toBeVisible()
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+})
+
+test('con la ficha completa no recuerda nada', async () => {
+  const [ana, dani] = jueves.members
+  const members = [ana!, { ...dani!, position: 'DEF' as const, photoPath: 'g1/p2/a.webp' }]
+  renderApp('/g/g1', signedIn, fakeGroups([{ ...jueves, members }]))
+  expect(await screen.findByRole('region', { name: 'Plantilla' })).toBeVisible()
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+})
+
 test('un grupo que no existe o no es tuyo dice lo mismo', async () => {
   renderApp('/g/ajeno', signedIn, fakeGroups([jueves]))
   expect(await screen.findByRole('heading', { name: 'No puedes ver este grupo' })).toBeVisible()

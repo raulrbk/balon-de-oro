@@ -2,6 +2,7 @@ import { ButtonLink, Page } from '../../shared/ui/controls'
 import AccountFooter from './AccountFooter'
 import { useOpenGroup } from './groupContext'
 import InvitePanel from './InvitePanel'
+import ProfileReminder from './ProfileReminder'
 import Squad from './Squad'
 
 export default function GroupPage() {
@@ -10,6 +11,7 @@ export default function GroupPage() {
   return (
     <Page>
       <h1 className="text-4xl break-words">{group.name}</h1>
+      {me && <ProfileReminder groupId={group.id} me={me} />}
       {me?.isAdmin && <InvitePanel group={group} />}
       <Squad group={group} me={me} />
       <div className="flex flex-col gap-2">

@@ -61,7 +61,8 @@ test('la política de privacidad se lee sin entrar', () => {
 
 test('la política de privacidad cuenta qué se guarda de los grupos y quién lo ve', () => {
   renderApp('/privacidad', { status: 'signedOut' })
-  expect(screen.getByText(/en qué grupos estás/)).toBeVisible()
+  expect(screen.getByText(/tu foto si la pones/)).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Las fotos' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Quién lo ve' })).toBeVisible()
 })
 

@@ -1,21 +1,23 @@
+import { createCanvas, crop } from './canvas'
 import { encodePhoto, type Render } from './encodePhoto'
-import { frame, type Square } from './framing'
+import { frame } from './framing'
+import type { Cutter } from './removeBackground'
 
 /** Más grande no se nota en la carta, y en un móvil antiguo podría agotar la memoria */
 const WORKING_SIZE = 1024
+/** Lado de la foto encuadrada */
+const SIDE = 600
+
+/** Con mala cobertura, mejor seguir con la foto tal cual que esperar sin fin */
+const CUTTER_TIMEOUT_MS = 25_000
 
 export interface PreparedPhoto {
   /** La foto encuadrada, con su fondo */
   full: Blob
-}
-
-function createCanvas(width: number, height: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(width)
-  canvas.height = Math.round(height)
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('Este navegador no deja dibujar')
-  return { canvas, context }
+  /** Sin el fondo. `null` si este móvil no puede quitarlo o no se ve a nadie */
+  cutout: Blob | null
+  /** `null` si no se ha podido mirar */
+  faceFound: boolean | null
 }
 
 async function load(file: Blob): Promise<HTMLCanvasElement> {
@@ -35,13 +37,6 @@ async function load(file: Blob): Promise<HTMLCanvasElement> {
   }
 }
 
-function crop(source: CanvasImageSource, { x, y, size }: Square, side: number) {
-  const { canvas, context } = createCanvas(side, side)
-  context.imageSmoothingQuality = 'high'
-  context.drawImage(source, x, y, size, size, 0, 0, side, side)
-  return canvas
-}
-
 const renderFrom =
   (source: HTMLCanvasElement): Render =>
   (size, type, quality) =>
@@ -54,12 +49,40 @@ const renderFrom =
       )
     })
 
+let cutter: Promise<Cutter> | undefined
+
+/** Se descarga una vez y se reutiliza. Si falla, la próxima foto lo vuelve a intentar */
+function getCutter(): Promise<Cutter> {
+  cutter ??= import('./removeBackground').then(({ loadCutter }) => loadCutter())
+  cutter.catch(() => {
+    cutter = undefined
+  })
+  const timeout = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error('El recorte tarda demasiado')), CUTTER_TIMEOUT_MS)
+  })
+  return Promise.race([cutter, timeout])
+}
+
 /**
- * Encuadra y reduce la foto en el propio móvil. Al volver a dibujarla se pierden sus datos ocultos,
- * como el lugar donde se hizo. Falla si el archivo no es una imagen.
+ * Encuadra, reduce y quita el fondo de la foto en el propio móvil. Al volver a dibujarla se pierden
+ * sus datos ocultos, como el lugar donde se hizo. Falla si el archivo no es una imagen; si lo que
+ * falla es el recorte, sigue con la foto tal cual.
  */
 export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
   const source = await load(file)
-  const framed = crop(source, frame(source.width, source.height), 600)
-  return { full: await encodePhoto(renderFrom(framed), false) }
+  try {
+    const { findFace, cutOut } = await getCutter()
+    const face = findFace(source)
+    const framed = crop(source, frame(source.width, source.height, face), SIDE)
+    const person = cutOut(framed)
+    return {
+      full: await encodePhoto(renderFrom(framed), false),
+      cutout: person ? await encodePhoto(renderFrom(person), true) : null,
+      faceFound: Boolean(face),
+    }
+  } catch (error) {
+    console.warn('No se ha podido quitar el fondo', error)
+    const framed = crop(source, frame(source.width, source.height), SIDE)
+    return { full: await encodePhoto(renderFrom(framed), false), cutout: null, faceFound: null }
+  }
 }

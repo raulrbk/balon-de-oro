@@ -1,3 +1,4 @@
+import { ChoiceLabel } from '../../shared/ui/controls'
 import { POSITION_NAMES, POSITIONS, type Position } from './positions'
 
 const OPTIONS = [
@@ -16,10 +17,7 @@ export default function PositionPicker({ value, onChange }: Props) {
       <legend className="pb-2 font-semibold">Posición natural</legend>
       <div className="flex flex-wrap gap-2">
         {OPTIONS.map(({ position, name }) => (
-          <label
-            key={name}
-            className="flex min-h-11 cursor-pointer items-center rounded-control bg-noche px-3 font-semibold has-checked:bg-papel has-checked:text-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
-          >
+          <ChoiceLabel key={name}>
             <input
               type="radio"
               name="posicion"
@@ -28,7 +26,7 @@ export default function PositionPicker({ value, onChange }: Props) {
               onChange={() => onChange(position)}
             />
             {name}
-          </label>
+          </ChoiceLabel>
         ))}
       </div>
     </fieldset>

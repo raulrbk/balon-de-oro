@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import ConfirmButton from '../../shared/ui/ConfirmButton'
-import { Alert, Button } from '../../shared/ui/controls'
+import { Alert, Button, ChoiceLabel } from '../../shared/ui/controls'
 import type { Member } from '../groups/api'
 import { messageFor } from '../groups/problems'
 import { useGroupAction, useGroupsApi } from '../groups/queries'
@@ -19,14 +19,19 @@ type Step =
   | { name: 'idle' }
   | { name: 'preparing' }
   | { name: 'unreadable' }
-  | { name: 'ready'; photo: PreparedPhoto }
+  | { name: 'ready'; photo: PreparedPhoto; keepBackground: boolean }
 
 export default function PhotoEditor({ groupId, player, canAdd, onPreview }: Props) {
   const api = useGroupsApi()
   const [step, setStep] = useState<Step>({ name: 'idle' })
   const save = useGroupAction(api.savePhoto)
   const remove = useGroupAction(api.removePhoto)
-  const chosen = step.name === 'ready' ? step.photo.full : null
+  const chosen =
+    step.name === 'ready'
+      ? step.keepBackground
+        ? step.photo.full
+        : (step.photo.cutout ?? step.photo.full)
+      : null
 
   useEffect(() => {
     if (!chosen) return
@@ -46,22 +51,51 @@ export default function PhotoEditor({ groupId, player, canAdd, onPreview }: Prop
     save.reset()
     setStep({ name: 'preparing' })
     try {
-      setStep({ name: 'ready', photo: await preparePhoto(file) })
+      const photo = await preparePhoto(file)
+      setStep({ name: 'ready', photo, keepBackground: !photo.cutout || photo.faceFound === false })
     } catch {
       setStep({ name: 'unreadable' })
     }
   }
 
-  if (step.name === 'preparing') return <p role="status">Preparando la foto…</p>
-  if (step.name === 'ready') {
+  if (step.name === 'preparing') {
+    return (
+      <p role="status" className="text-center">
+        Preparando la foto… La primera vez tarda un poco más.
+      </p>
+    )
+  }
+  if (step.name === 'ready' && chosen) {
     return (
       <div className="flex flex-col gap-3">
+        {step.photo.cutout && (
+          <fieldset className="flex justify-center gap-2">
+            <legend className="sr-only">Fondo de la foto</legend>
+            {[false, true].map((keepBackground) => (
+              <ChoiceLabel key={String(keepBackground)}>
+                <input
+                  type="radio"
+                  name="fondo"
+                  className="sr-only"
+                  checked={step.keepBackground === keepBackground}
+                  onChange={() => setStep({ ...step, keepBackground })}
+                />
+                {keepBackground ? 'Con fondo' : 'Sin fondo'}
+              </ChoiceLabel>
+            ))}
+          </fieldset>
+        )}
+        {step.photo.faceFound === false && (
+          <p role="status">
+            No se ve bien la cara. Con una foto de frente y más cerca quedará mejor.
+          </p>
+        )}
         <Alert>{messageFor(save.error)}</Alert>
         <Button
           variant="primary"
           disabled={save.isPending}
           onClick={() =>
-            save.mutate([groupId, player.id, step.photo.full], {
+            save.mutate([groupId, player.id, chosen], {
               onSuccess: () => setStep({ name: 'idle' }),
             })
           }

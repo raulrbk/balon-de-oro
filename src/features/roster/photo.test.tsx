@@ -9,10 +9,11 @@ import { preparePhoto } from './preparePhoto'
 
 vi.mock('./preparePhoto')
 const full = new Blob(['con fondo'], { type: 'image/webp' })
+const cutout = new Blob(['sin fondo'], { type: 'image/webp' })
 
 beforeEach(() => {
   localStorage.clear()
-  vi.mocked(preparePhoto).mockReset().mockResolvedValue({ full })
+  vi.mocked(preparePhoto).mockReset().mockResolvedValue({ full, cutout: null, faceFound: null })
   URL.createObjectURL = vi.fn(() => 'blob:previa')
   URL.revokeObjectURL = vi.fn()
 })
@@ -41,6 +42,37 @@ test('la foto se ve en la carta antes de guardarla', async () => {
   await click('Guardar foto')
   expect(groups.savePhoto).toHaveBeenCalledWith('g1', 'p2', full)
   expect(await screen.findByLabelText('Poner foto')).toBeInTheDocument()
+})
+
+test('se elige entre sin fondo y con fondo, y se guarda lo elegido', async () => {
+  vi.mocked(preparePhoto).mockResolvedValue({ full, cutout, faceFound: true })
+  const { groups } = renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await screen.findByRole('radio', { name: 'Sin fondo' })).toBeChecked()
+  await click('Guardar foto')
+  expect(groups.savePhoto).toHaveBeenLastCalledWith('g1', 'p2', cutout)
+
+  await choose()
+  await userEvent.click(await screen.findByRole('radio', { name: 'Con fondo' }))
+  await click('Guardar foto')
+  expect(groups.savePhoto).toHaveBeenLastCalledWith('g1', 'p2', full)
+})
+
+test('si no se ve la cara, lo sugiere sin impedir guardarla', async () => {
+  vi.mocked(preparePhoto).mockResolvedValue({ full, cutout, faceFound: false })
+  renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await screen.findByText(/No se ve bien la cara/)).toBeVisible()
+  // Sin una cara clara el recorte suele salir mal, así que se propone la foto entera
+  expect(screen.getByRole('radio', { name: 'Con fondo' })).toBeChecked()
+  expect(await button('Guardar foto')).toBeEnabled()
+})
+
+test('si el móvil no puede quitar el fondo, se sigue con la foto tal cual', async () => {
+  renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await button('Guardar foto')).toBeEnabled()
+  expect(screen.queryByRole('radio', { name: 'Sin fondo' })).not.toBeInTheDocument()
 })
 
 test('cancelar deja la carta como estaba', async () => {

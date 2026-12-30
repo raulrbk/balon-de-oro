@@ -23,7 +23,7 @@ delante.
   ningún móvil enseña una foto antigua guardada.
 - **Los enlaces de las fotos se piden aparte** y se reutilizan durante 50 minutos de la hora que
   duran. Si se pidieran con cada refresco, las fotos parpadearían y gastarían datos.
-- **Solo WebP o PNG ya reducidos.** La base de datos comprueba la carpeta, el tamaño y el tipo.
+- **Solo WebP, PNG o JPEG ya reducidos.** La base de datos comprueba la carpeta, el tamaño y el tipo.
 
 ## Orden y dependencias
 
@@ -39,8 +39,8 @@ T6 + T8 ─ T9 Privacidad y avisos ─ T10 E2E ─ T11 PR ─ T12 Nube ─ T13 P
 ## Lista de tareas
 
 ### Fase 1: Base
-- [ ] T1: Prueba técnica del recorte
-- [ ] T2: Tablas, almacén de fotos y sus reglas
+- [x] T1: Prueba técnica del recorte
+- [x] T2: Tablas, almacén de fotos y sus reglas
 
 **Control A:** ves tus fotos recortadas, dentro de la carta, y decides si seguimos con la opción B.
 

@@ -7,21 +7,21 @@ explicación de qué se hizo y por qué.
 
 ## Fase 1: Base
 
-### [ ] T1: Prueba técnica del recorte (S)
+### [x] T1: Prueba técnica del recorte (S)
 - **Aceptación:**
-  - [ ] Cada foto se ve en la carta con fondo y sin él, una al lado de la otra.
-  - [ ] Se conoce el tiempo que tarda y lo que se descarga.
-  - [ ] Nada de la prueba queda en el repo.
+  - [x] Cada foto se ve en la carta con fondo y sin él, una al lado de la otra.
+  - [x] Se conoce el tiempo que tarda y lo que se descarga.
+  - [x] Nada de la prueba queda en el repo.
 - **Verificar:** lo ves tú y decides.
 - **Depende de:** tus fotos
 - **Archivos:** ninguno
 
-### [ ] T2: Tablas, almacén de fotos y sus reglas (M)
+### [x] T2: Tablas, almacén de fotos y sus reglas (M)
 - **Aceptación:**
-  - [ ] Existen `preferred_position`, `photo_path`, `player_invites` y el almacén privado `fotos`.
-  - [ ] Solo los miembros ven las fotos de su grupo. Fuera de él no se abren ni con la dirección exacta.
-  - [ ] Cada persona solo sube a la carpeta de su ficha. Un admin, también a las de invitados.
-  - [ ] Se rechaza lo que no sea una imagen o pase de 500 KB.
+  - [x] Existen `preferred_position`, `photo_path`, `player_invites` y el almacén privado `fotos`.
+  - [x] Solo los miembros ven las fotos de su grupo. Fuera de él no se abren ni con la dirección exacta.
+  - [x] Cada persona solo sube a la carpeta de su ficha. Un admin, también a las de invitados.
+  - [x] Se rechaza lo que no sea una imagen o pase de 500 KB.
 - **Verificar:** pgTAP escritos antes que las reglas, y peticiones a mano al almacén local.
 - **Depende de:** Docker Desktop abierto
 - **Archivos:** `supabase/migrations/`, `supabase/tests/photos.test.sql`, `supabase/tests/util/fixtures.psql`

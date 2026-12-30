@@ -14,9 +14,14 @@ export default function GroupPage() {
       <Squad group={group} me={me} />
       <div className="flex flex-col gap-2">
         {me?.isAdmin && (
-          <ButtonLink variant="secondary" to={`/g/${group.id}/ajustes`}>
-            Ajustes
-          </ButtonLink>
+          <>
+            <ButtonLink variant="secondary" to={`/g/${group.id}/fichas/nueva`}>
+              Añadir invitado
+            </ButtonLink>
+            <ButtonLink variant="secondary" to={`/g/${group.id}/ajustes`}>
+              Ajustes
+            </ButtonLink>
+          </>
         )}
         <ButtonLink variant="link" to="/grupos/nuevo">
           Crear otro grupo

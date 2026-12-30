@@ -55,6 +55,9 @@ export interface GroupsApi {
   setAdmin: (memberId: string, isAdmin: boolean) => Promise<void>
   removeMember: (memberId: string) => Promise<void>
   readmitMember: (memberId: string) => Promise<void>
+  updatePlayer: (memberId: string, name: string, position: Position | null) => Promise<void>
+  /** Devuelve la ficha nueva */
+  addGuest: (groupId: string, name: string, position: Position | null) => Promise<string>
   /** Enlaces para ver las fotos, por su ruta. Duran una hora */
   photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
@@ -157,6 +160,26 @@ export function createGroupsApi(client: AppClient): GroupsApi {
     readmitMember: async (memberId) => {
       await unwrap(client.rpc('readmit_member', { target_player: memberId }))
     },
+
+    // Los tipos generados no saben que la posición admite null en la base de datos
+    updatePlayer: async (memberId, name, position) => {
+      await unwrap(
+        client.rpc('update_player', {
+          target_player: memberId,
+          new_name: name,
+          new_position: position as string,
+        }),
+      )
+    },
+
+    addGuest: (groupId, name, position) =>
+      unwrap(
+        client.rpc('add_guest', {
+          target_group: groupId,
+          member_name: name,
+          member_position: position as string,
+        }),
+      ),
 
     photoLinks: async (paths) => {
       const { data, error } = await client.storage

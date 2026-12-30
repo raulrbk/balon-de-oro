@@ -162,6 +162,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_guest: {
+        Args: { member_name: string; member_position: string; target_group: string }
+        Returns: string
+      }
+      clear_player_photo: { Args: { target_player: string }; Returns: string }
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
       join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
       preview_invite: {
@@ -178,6 +183,11 @@ export type Database = {
       renew_invite: { Args: { target_group: string }; Returns: string }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
+      set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }
+      update_player: {
+        Args: { new_name: string; new_position: string; target_player: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

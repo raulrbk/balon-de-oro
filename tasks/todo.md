@@ -116,15 +116,15 @@ explicación de qué se hizo y por qué.
 - **Depende de:** T10 y tu permiso
 - **Archivos:** `docs/nube.md`
 
-### [ ] T12: Prueba con WhatsApp y merge (S) — pide permiso
+### [x] T12: Prueba con WhatsApp y merge (S) — pide permiso
 - **Aceptación:**
-  - [ ] Merge a `main`, con tu permiso, y web real funcionando.
-  - [ ] Un par de amigos se unen desde el chat, en Android y en iPhone.
-  - [ ] La vista previa del enlace se ve bien en los dos.
+  - [x] Merge a `main`, con tu permiso, y web real funcionando.
+  - [x] Un par de amigos se unen desde el chat, en Android y en iPhone.
+  - [x] La vista previa del enlace se ve bien en los dos.
 - **Verificar:** en los móviles, con los criterios del spec.
 - **Depende de:** T11
 - **Archivos:** ninguno
 
 ### Control final
-- [ ] Todos los criterios de éxito de `SPEC-groups.md` están marcados.
-- [ ] El spec pasa a "implementado" y empieza el de `roster`.
+- [x] Todos los criterios de éxito de `SPEC-groups.md` están marcados.
+- [x] El spec pasa a "implementado" y empieza el de `roster`.

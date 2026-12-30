@@ -1,6 +1,6 @@
 # Plan de implementación: groups
 
-Estado: **aprobado, fases 1 y 2 hechas** (2026-12-28)
+Estado: **terminado** (2026-12-30)
 Spec de origen: [spec/SPEC-groups.md](../spec/SPEC-groups.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -65,7 +65,7 @@ T5 + T6 + T7 + T8 ─ T9 E2E ─ T10 PR ─ T11 Tablas en la nube ─ T12 Prueba
 ### Fase 3: Publicación
 - [x] T10: Push y PR (pide permiso)
 - [x] T11: Tablas en la nube (pide permiso y tu login en Supabase)
-- [ ] T12: Prueba con WhatsApp y merge (pide permiso)
+- [x] T12: Prueba con WhatsApp y merge (pide permiso)
 
 ## Qué necesito de ti
 

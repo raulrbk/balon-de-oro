@@ -1,4 +1,5 @@
 import type { AppClient } from '../../shared/lib/supabase'
+import { removePhoto, savePhoto } from '../roster/photos'
 import type { Position } from '../roster/positions'
 import { toGroupError } from './problems'
 
@@ -58,6 +59,8 @@ export interface GroupsApi {
   updatePlayer: (memberId: string, name: string, position: Position | null) => Promise<void>
   /** Devuelve la ficha nueva */
   addGuest: (groupId: string, name: string, position: Position | null) => Promise<string>
+  savePhoto: (groupId: string, memberId: string, photo: Blob) => Promise<void>
+  removePhoto: (memberId: string) => Promise<void>
   /** Enlaces para ver las fotos, por su ruta. Duran una hora */
   photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
@@ -180,6 +183,9 @@ export function createGroupsApi(client: AppClient): GroupsApi {
           member_position: position as string,
         }),
       ),
+
+    savePhoto: (groupId, memberId, photo) => savePhoto(client, groupId, memberId, photo),
+    removePhoto: (memberId) => removePhoto(client, memberId),
 
     photoLinks: async (paths) => {
       const { data, error } = await client.storage

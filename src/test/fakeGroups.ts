@@ -55,6 +55,8 @@ export function fakeGroups(groups: Group[] = []) {
     removeMember: vi.fn<GroupsApi['removeMember']>(() => Promise.resolve()),
     updatePlayer: vi.fn<GroupsApi['updatePlayer']>(() => Promise.resolve()),
     addGuest: vi.fn<GroupsApi['addGuest']>(() => Promise.resolve('p-nueva')),
+    savePhoto: vi.fn<GroupsApi['savePhoto']>(() => Promise.resolve()),
+    removePhoto: vi.fn<GroupsApi['removePhoto']>(() => Promise.resolve()),
     photoLinks: vi.fn<GroupsApi['photoLinks']>((paths) =>
       Promise.resolve(
         Object.fromEntries(paths.map((path) => [path, `https://fotos.local/${path}`])),

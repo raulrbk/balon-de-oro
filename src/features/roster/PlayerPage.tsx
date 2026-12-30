@@ -6,6 +6,7 @@ import type { Member } from '../groups/api'
 import { useOpenGroup } from '../groups/groupContext'
 import { messageFor, PROBLEM_MESSAGES } from '../groups/problems'
 import { useGroupAction, useGroupsApi, usePhotoLinks } from '../groups/queries'
+import PhotoEditor from './PhotoEditor'
 import PositionPicker from './PositionPicker'
 import { POSITION_NAMES } from './positions'
 
@@ -36,7 +37,13 @@ export default function PlayerPage() {
     <Page>
       <h1 className="text-4xl break-words">{player.name}</h1>
       {canEdit ? (
-        <EditPlayer key={player.id} player={player} photoUrl={photoUrl} />
+        <EditPlayer
+          key={player.id}
+          groupId={group.id}
+          player={player}
+          isMe={player.id === me?.id}
+          photoUrl={photoUrl}
+        />
       ) : (
         <>
           <PlayerCard
@@ -55,7 +62,15 @@ export default function PlayerPage() {
   )
 }
 
-function EditPlayer({ player, photoUrl }: { player: Member; photoUrl: string | undefined }) {
+interface EditProps {
+  groupId: string
+  player: Member
+  isMe: boolean
+  photoUrl: string | undefined
+}
+
+function EditPlayer({ groupId, player, isMe, photoUrl }: EditProps) {
+  const [preview, setPreview] = useState<string | null>(null)
   const api = useGroupsApi()
   const [name, setName] = useState(player.name)
   const [position, setPosition] = useState(player.position)
@@ -73,8 +88,14 @@ function EditPlayer({ player, photoUrl }: { player: Member; photoUrl: string | u
       <PlayerCard
         name={name}
         position={position ? POSITION_NAMES[position].short : undefined}
-        photoUrl={photoUrl}
+        photoUrl={preview ?? photoUrl}
         className="mx-auto w-56"
+      />
+      <PhotoEditor
+        groupId={groupId}
+        player={player}
+        canAdd={player.isActive && (isMe || !player.userId)}
+        onPreview={setPreview}
       />
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField

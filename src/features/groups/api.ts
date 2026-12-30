@@ -1,4 +1,5 @@
 import type { AppClient } from '../../shared/lib/supabase'
+import type { Position } from '../roster/positions'
 import { toGroupError } from './problems'
 
 export interface GroupSummary {
@@ -13,6 +14,9 @@ export interface Member {
   name: string
   isAdmin: boolean
   isActive: boolean
+  position: Position | null
+  /** Ruta en el almacén privado. Para verla hace falta un enlace que caduca */
+  photoPath: string | null
 }
 
 export interface Group extends GroupSummary {
@@ -31,6 +35,9 @@ export interface InvitePreview {
   groupId: string | null
 }
 
+/** Cuánto duran los enlaces de las fotos */
+const PHOTO_LINK_SECONDS = 60 * 60
+
 /** Todo lo que las pantallas pueden pedir sobre grupos. Si algo falla, lanza un `GroupError` */
 export interface GroupsApi {
   listGroups: () => Promise<GroupSummary[]>
@@ -48,6 +55,8 @@ export interface GroupsApi {
   setAdmin: (memberId: string, isAdmin: boolean) => Promise<void>
   removeMember: (memberId: string) => Promise<void>
   readmitMember: (memberId: string) => Promise<void>
+  /** Enlaces para ver las fotos, por su ruta. Duran una hora */
+  photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
 
 interface Result<T> {
@@ -72,7 +81,10 @@ export function createGroupsApi(client: AppClient): GroupsApi {
       if (!IS_UUID.test(id)) return null
       const { data, error } = await client
         .from('groups')
-        .select('id, name, players (id, user_id, display_name, is_active), group_admins (user_id)')
+        .select(
+          `id, name, group_admins (user_id),
+          players (id, user_id, display_name, is_active, preferred_position, photo_path)`,
+        )
         .eq('id', id)
         .maybeSingle()
       if (error) throw toGroupError(error)
@@ -89,6 +101,8 @@ export function createGroupsApi(client: AppClient): GroupsApi {
             name: player.display_name,
             isAdmin: player.user_id !== null && admins.has(player.user_id),
             isActive: player.is_active,
+            position: player.preferred_position as Position | null,
+            photoPath: player.photo_path,
           }))
           .sort((a, b) => a.name.localeCompare(b.name, 'es')),
       }
@@ -142,6 +156,16 @@ export function createGroupsApi(client: AppClient): GroupsApi {
 
     readmitMember: async (memberId) => {
       await unwrap(client.rpc('readmit_member', { target_player: memberId }))
+    },
+
+    photoLinks: async (paths) => {
+      const { data, error } = await client.storage
+        .from('fotos')
+        .createSignedUrls(paths, PHOTO_LINK_SECONDS)
+      if (error) throw toGroupError({ code: '', message: error.message })
+      return Object.fromEntries(
+        data.flatMap(({ path, signedUrl }) => (path && signedUrl ? [[path, signedUrl]] : [])),
+      )
     },
   }
 }

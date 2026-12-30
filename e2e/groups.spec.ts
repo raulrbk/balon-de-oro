@@ -39,13 +39,13 @@ test('de crear un grupo a expulsar a alguien, con tres personas', async ({ brows
   await beto.getByLabel('Tu nombre').fill('Beto')
   await beto.getByRole('button', { name: 'Unirme' }).click()
   await expect(beto).toHaveURL(groupUrl)
-  await expect(beto.getByText('Beto (tú)')).toBeVisible()
+  await expect(beto.getByRole('link', { name: 'Beto (tú)' })).toBeVisible()
   await expect(beto.getByText(/WhatsApp/)).toBeHidden()
 
   // Volver a tocar el enlace lleva al grupo, sin duplicar
   await beto.goto(inviteLink)
   await expect(beto).toHaveURL(groupUrl)
-  await expect(beto.getByRole('list', { name: 'Miembros' }).getByRole('listitem')).toHaveCount(2)
+  await expect(beto.getByRole('region', { name: 'Plantilla' }).getByRole('listitem')).toHaveCount(2)
 
   // Alguien sin invitación no ve el grupo ni con la dirección exacta
   await extrano.goto(groupUrl)

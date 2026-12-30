@@ -23,19 +23,42 @@ test('con un grupo, la portada lo abre y enseña quién está', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Los del jueves' })).toBeVisible()
   expect(currentPath()).toBe('/g/g1')
 
-  const members = within(screen.getByRole('list', { name: 'Miembros' })).getAllByRole('listitem')
-  expect(members).toHaveLength(2)
-  expect(members[0]).toHaveTextContent('Ana')
-  expect(members[0]).toHaveTextContent('Admin')
-  expect(members[1]).toHaveTextContent('Dani (tú)')
+  const squad = within(screen.getByRole('region', { name: 'Plantilla' }))
+  expect(squad.getAllByRole('listitem')).toHaveLength(2)
+  expect(squad.getByRole('link', { name: 'Ana, Admin' })).toBeVisible()
+  expect(squad.getByRole('link', { name: 'Dani (tú)' })).toBeVisible()
 })
 
 test('quien está de baja no sale entre los miembros', async () => {
   const [ana, dani] = jueves.members
   const group = { ...jueves, members: [{ ...ana!, isActive: false }, dani!] }
   renderApp('/g/g1', signedIn, fakeGroups([group]))
-  expect(await screen.findByText('Dani (tú)')).toBeVisible()
-  expect(screen.queryByText('Ana')).not.toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'Dani (tú)' })).toBeVisible()
+  expect(screen.queryByRole('link', { name: /Ana/ })).not.toBeInTheDocument()
+})
+
+test('la plantilla va por líneas, con "Sin posición" al final y la marca de invitado', async () => {
+  const [ana, dani] = jueves.members
+  const members = [
+    { ...ana!, position: 'FWD' as const, photoPath: 'g1/p1/a.webp' },
+    dani!,
+    { ...dani!, id: 'p3', userId: null, name: 'Rubén', position: 'GK' as const },
+  ]
+  renderApp('/g/g1', signedIn, fakeGroups([{ ...jueves, members }]))
+
+  const portero = await screen.findByRole('list', { name: 'Portería' })
+  expect(within(portero).getByRole('link', { name: 'Rubén, Invitado' })).toBeVisible()
+  expect(screen.getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual([
+    'Portería',
+    'Delantera',
+    'Sin posición',
+  ])
+  await waitFor(() =>
+    expect(document.querySelector('image')).toHaveAttribute(
+      'href',
+      'https://fotos.local/g1/p1/a.webp',
+    ),
+  )
 })
 
 test('un grupo que no existe o no es tuyo dice lo mismo', async () => {

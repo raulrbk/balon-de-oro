@@ -10,7 +10,15 @@ beforeEach(() => localStorage.clear())
 
 const button = (name: string) => screen.findByRole('button', { name })
 const click = async (name: string) => userEvent.click(await button(name))
-const beto = { id: 'p3', userId: 'u-beto', name: 'Beto', isAdmin: false, isActive: true }
+const beto = {
+  id: 'p3',
+  userId: 'u-beto',
+  name: 'Beto',
+  isAdmin: false,
+  isActive: true,
+  position: null,
+  photoPath: null,
+}
 const withBeto: Group = { ...asAdmin, members: [...asAdmin.members, beto] }
 
 test('quien no es admin no entra en los ajustes ni ve el acceso', async () => {
@@ -92,7 +100,7 @@ const lunes: Group = { ...jueves, id: 'g2', name: 'Los del lunes' }
 
 test('con un solo grupo no hay selector', async () => {
   renderApp('/g/g1', signedIn, fakeGroups([jueves]))
-  expect(await screen.findByText('Dani (tú)')).toBeVisible()
+  expect(await screen.findByRole('link', { name: 'Dani (tú)' })).toBeVisible()
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 })
 

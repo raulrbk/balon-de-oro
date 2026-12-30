@@ -6,8 +6,24 @@ export const jueves: Group = {
   id: 'g1',
   name: 'Los del jueves',
   members: [
-    { id: 'p1', userId: 'u-ana', name: 'Ana', isAdmin: true, isActive: true },
-    { id: 'p2', userId: 'u1', name: 'Dani', isAdmin: false, isActive: true },
+    {
+      id: 'p1',
+      userId: 'u-ana',
+      name: 'Ana',
+      isAdmin: true,
+      isActive: true,
+      position: null,
+      photoPath: null,
+    },
+    {
+      id: 'p2',
+      userId: 'u1',
+      name: 'Dani',
+      isAdmin: false,
+      isActive: true,
+      position: null,
+      photoPath: null,
+    },
   ],
 }
 
@@ -37,6 +53,11 @@ export function fakeGroups(groups: Group[] = []) {
     renameGroup: vi.fn<GroupsApi['renameGroup']>(() => Promise.resolve()),
     setAdmin: vi.fn<GroupsApi['setAdmin']>(() => Promise.resolve()),
     removeMember: vi.fn<GroupsApi['removeMember']>(() => Promise.resolve()),
+    photoLinks: vi.fn<GroupsApi['photoLinks']>((paths) =>
+      Promise.resolve(
+        Object.fromEntries(paths.map((path) => [path, `https://fotos.local/${path}`])),
+      ),
+    ),
     readmitMember: vi.fn<GroupsApi['readmitMember']>(() => Promise.resolve()),
   } satisfies GroupsApi
 }

@@ -22,7 +22,7 @@ test('el enlace de WhatsApp lleva el mensaje bien escrito, con tildes y símbolo
 
 test('quien no es admin no ve cómo invitar, ni se pide el enlace', async () => {
   const { groups } = renderApp('/g/g1', signedIn, fakeGroups([jueves]))
-  expect(await screen.findByText('Dani (tú)')).toBeVisible()
+  expect(await screen.findByRole('link', { name: 'Dani (tú)' })).toBeVisible()
   expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument()
   expect(groups.getInvite).not.toHaveBeenCalled()
 })

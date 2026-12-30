@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
-import type { GroupsApi } from './api'
+import type { GroupsApi, Member } from './api'
 
 export const GroupsContext = createContext<GroupsApi | null>(null)
 
@@ -34,6 +34,23 @@ export function useInvitePreview(token: string) {
     queryKey: ['groups', 'preview', token],
     queryFn: () => api.previewInvite(token),
   })
+}
+
+/**
+ * Enlaces de las fotos de un grupo. Se reutilizan 50 de los 60 minutos que duran: pedirlos en cada
+ * refresco haría parpadear las fotos y gastaría datos.
+ */
+export function usePhotoLinks(members: Member[]): Record<string, string> {
+  const api = useGroupsApi()
+  const paths = members.flatMap((member) => member.photoPath ?? []).sort()
+  const { data } = useQuery({
+    queryKey: ['photos', ...paths],
+    queryFn: () => api.photoLinks(paths),
+    enabled: paths.length > 0,
+    staleTime: 50 * 60_000,
+    placeholderData: keepPreviousData,
+  })
+  return data ?? {}
 }
 
 /** Una escritura que, al terminar, refresca todo lo que se sabe de los grupos */

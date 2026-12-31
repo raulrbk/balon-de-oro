@@ -117,10 +117,10 @@ explicación de qué se hizo y por qué.
 - **Depende de:** Control B y tu permiso
 - **Archivos:** `README.md`
 
-### [ ] T12: Tablas y almacén en la nube (S) — pide permiso
+### [x] T12: Tablas y almacén en la nube (S) — pide permiso
 - **Aceptación:**
-  - [ ] Ves la lista de cambios antes de aplicarla.
-  - [ ] La nube queda igual que tu PC, y el almacén es privado.
+  - [x] Ves la lista de cambios antes de aplicarla.
+  - [x] La nube queda igual que tu PC, y el almacén es privado.
 - **Verificar:** comparación de permisos y reglas, y revisor de seguridad de Supabase.
 - **Depende de:** T11 y tu permiso
 - **Archivos:** `docs/nube.md`

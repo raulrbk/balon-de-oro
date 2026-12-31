@@ -58,7 +58,7 @@ T6 + T8 ─ T9 Privacidad y avisos ─ T10 E2E ─ T11 PR ─ T12 Nube ─ T13 P
 
 ### Fase 3: Publicación
 - [x] T11: Push y PR (pide permiso)
-- [ ] T12: Tablas y almacén en la nube (pide permiso)
+- [x] T12: Tablas y almacén en la nube (pide permiso)
 - [ ] T13: Prueba en móviles y merge (pide permiso)
 
 ## Qué necesito de ti

@@ -4,11 +4,11 @@ App para grupos de amigos que juegan al fútbol: registrar partidos, votar al MV
 el ranking anual que decide el Balón de Oro. Pensada para el móvil.
 
 > **Estado:** en construcción. Ya se puede entrar con Google o con un código por email, crear
-> grupos e invitar por WhatsApp. Los partidos llegan en los próximos módulos. Web: <https://balon-de-oro-two.vercel.app>
+> grupos, invitar por WhatsApp y tener tu carta con foto y posición. Los partidos llegan en los próximos módulos. Web: <https://balon-de-oro-two.vercel.app>
 
 ## Tecnologías
 
-React · TypeScript · Vite · Tailwind CSS · Supabase (PostgreSQL) · Vitest · Playwright ·
+React · TypeScript · Vite · Tailwind CSS · Supabase (PostgreSQL y Storage) · MediaPipe · Vitest · Playwright ·
 GitHub Actions
 
 ## Requisitos
@@ -53,6 +53,6 @@ La primera ejecución de `npm run db:start` descarga varios GB de imágenes de D
 - [Modelo de datos](spec/data-model.md): tablas, porqué de cada decisión y limitaciones
 - [Guía de estilo](spec/design.md): colores, tipografía, cartas y pantallas aprobadas
 - [Cuentas y ajustes en la nube](docs/nube.md)
-- Specs: [`platform`](spec/SPEC-platform.md), [`identity`](spec/SPEC-identity.md) y
-  [`groups`](spec/SPEC-groups.md)
+- Specs: [`platform`](spec/SPEC-platform.md), [`identity`](spec/SPEC-identity.md),
+  [`groups`](spec/SPEC-groups.md) y [`roster`](spec/SPEC-roster.md)
 - [Plan](tasks/plan.md) y [tareas](tasks/todo.md) del módulo en curso

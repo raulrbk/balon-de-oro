@@ -106,13 +106,13 @@ explicación de qué se hizo y por qué.
 ### Control B
 - [x] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
 - [x] Revisión de seguridad de las migraciones y del almacén.
-- [ ] Pruebas el recorrido en local y das el visto bueno.
+- [x] Pruebas el recorrido en local y das el visto bueno.
 
 ## Fase 3: Publicación
 
-### [ ] T11: Push y PR (S) — pide permiso
+### [x] T11: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [ ] El diff está revisado, sin secretos ni fotos de nadie, y la CI está en verde.
+  - [x] El diff está revisado, sin secretos ni fotos de nadie, y la CI está en verde.
 - **Verificar:** estado de la CI en GitHub.
 - **Depende de:** Control B y tu permiso
 - **Archivos:** `README.md`

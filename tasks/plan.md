@@ -57,7 +57,7 @@ T6 + T8 ─ T9 Privacidad y avisos ─ T10 E2E ─ T11 PR ─ T12 Nube ─ T13 P
 **Control B:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 3: Publicación
-- [ ] T11: Push y PR (pide permiso)
+- [x] T11: Push y PR (pide permiso)
 - [ ] T12: Tablas y almacén en la nube (pide permiso)
 - [ ] T13: Prueba en móviles y merge (pide permiso)
 

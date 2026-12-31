@@ -1,6 +1,6 @@
 # Spec: roster — V1
 
-Estado: **aprobado** (2026-12-30)
+Estado: **implementado** (2026-12-31)
 Módulo: `roster` (ver [capability-map.md](capability-map.md)). Depende de: `groups`
 
 ## Objetivo
@@ -149,17 +149,17 @@ Hereda los límites globales. Propios de este módulo:
 
 ## Success Criteria
 
-- [ ] Poner foto y posición desde el móvil lleva menos de 1 minuto.
-- [ ] La carta se ve bien con foto sin fondo, con fondo y sin foto.
-- [ ] La foto se mueve y se amplía con los dedos, y la frente cabe entera.
-- [ ] Una foto no se puede abrir desde otro grupo ni sin sesión, tampoco con su dirección exacta.
-- [ ] La foto subida no lleva los datos ocultos de la original.
-- [ ] Un miembro solo cambia su ficha. Un admin, además, la de los demás, según la tabla de funciones.
-- [ ] Un admin añade un invitado en menos de 20 segundos.
-- [ ] Un invitado se queda con su ficha con el enlace personal, que después ya no sirve.
-- [ ] Quien no pone foto no descarga nada del recorte.
-- [ ] Funciona en Android y en iPhone, con foto de la cámara y de la galería.
-- [ ] `npm run check`, los tests pgTAP y los E2E pasan en CI.
+- [x] Poner foto y posición desde el móvil lleva menos de 1 minuto (sin cronometrar).
+- [x] La carta se ve bien con foto sin fondo, con fondo y sin foto.
+- [x] La foto se mueve y se amplía con los dedos, y la frente cabe entera.
+- [x] Una foto no se puede abrir desde otro grupo ni sin sesión, tampoco con su dirección exacta.
+- [x] La foto subida no lleva los datos ocultos de la original.
+- [x] Un miembro solo cambia su ficha. Un admin, además, la de los demás, según la tabla de funciones.
+- [x] Un admin añade un invitado en menos de 20 segundos (sin cronometrar).
+- [x] Un invitado se queda con su ficha con el enlace personal, que después ya no sirve.
+- [x] Quien no pone foto no descarga nada del recorte.
+- [x] Funciona en Android y en iPhone, con foto de la cámara y de la galería.
+- [x] `npm run check`, los tests pgTAP y los E2E pasan en CI.
 
 ## Out of Scope (Deferred)
 

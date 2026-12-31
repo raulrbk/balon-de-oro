@@ -58,8 +58,8 @@ explicación de qué se hizo y por qué.
 - **Archivos:** `e2e/seasons.spec.ts`
 
 ### Control A
-- [ ] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
-- [ ] Revisión de seguridad de las migraciones.
+- [x] En un clon limpio pasan `check`, `db:test` y `test:e2e`.
+- [x] Revisión de seguridad de las migraciones.
 - [ ] Pruebas el recorrido en local y das el visto bueno.
 
 ## Fase 2: Publicación

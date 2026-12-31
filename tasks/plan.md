@@ -1,6 +1,6 @@
 # Plan de implementación: seasons
 
-Estado: **aprobado** (2026-12-31)
+Estado: **aprobado, fase 1 hecha** (2026-12-31)
 Spec de origen: [spec/SPEC-seasons.md](../spec/SPEC-seasons.md)
 Detalle de cada tarea: [todo.md](todo.md)
 

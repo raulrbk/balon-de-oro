@@ -87,6 +87,7 @@ export function fakeGroups(groups: Group[] = []) {
       ),
     ),
     startSeason: vi.fn<GroupsApi['startSeason']>(() => Promise.resolve()),
+    updateSeason: vi.fn<GroupsApi['updateSeason']>(() => Promise.resolve()),
     readmitMember: vi.fn<GroupsApi['readmitMember']>(() => Promise.resolve()),
   } satisfies GroupsApi
 }

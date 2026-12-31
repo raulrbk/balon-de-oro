@@ -71,7 +71,7 @@ export function usePhotoLinks(members: Member[]): Record<string, string> {
 }
 
 /** Otro admin se ha adelantado: lo que enseña la pantalla ya no vale */
-const OUTDATED: GroupProblem[] = ['seasonOpen']
+const OUTDATED: GroupProblem[] = ['seasonOpen', 'seasonClosed']
 
 /** Una escritura que, al terminar, refresca todo lo que se sabe de los grupos */
 export function useGroupAction<Args extends unknown[], T>(action: (...args: Args) => Promise<T>) {

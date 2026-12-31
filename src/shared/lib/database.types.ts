@@ -261,6 +261,22 @@ export type Database = {
         Args: { new_name: string; new_position: string; target_player: string }
         Returns: undefined
       }
+      update_season: {
+        Args: {
+          assist: number
+          attendance: number
+          clean_sheet: number
+          draw: number
+          goal: number
+          hours: number
+          mvp: number
+          new_name: string
+          own_goal: number
+          target_season: string
+          win: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

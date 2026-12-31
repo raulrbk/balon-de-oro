@@ -26,6 +26,11 @@ export default function SeasonPage() {
             Cómo se puntúa
           </h2>
           <PointsTable season={season} />
+          {me?.isAdmin && (
+            <ButtonLink variant="secondary" to={`/g/${group.id}/temporada/editar`}>
+              Cambiar nombre y puntos
+            </ButtonLink>
+          )}
         </section>
       ) : me?.isAdmin ? (
         <StartSeason

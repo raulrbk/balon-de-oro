@@ -28,12 +28,12 @@ explicación de qué se hizo y por qué.
 - **Depende de:** T1
 - **Archivos:** `src/features/seasons/SeasonPage.tsx`, `src/features/seasons/StartSeason.tsx`, `src/features/groups/api.ts`, `src/features/groups/GroupPage.tsx`, `src/features/groups/problems.ts`
 
-### [ ] T3: Cambiar el nombre y los puntos (M)
+### [x] T3: Cambiar el nombre y los puntos (M)
 - **Aceptación:**
-  - [ ] Un admin cambia nombre, puntos, mínimo y plazo, dentro de los límites. Un miembro no puede.
-  - [ ] El ejemplo cambia al tocar los puntos, antes de guardar.
-  - [ ] Antes de guardar se avisa de que afecta a lo ya jugado.
-  - [ ] Los botones de más y menos se usan con el dedo, con teclado y con lector de pantalla.
+  - [x] Un admin cambia nombre, puntos, mínimo y plazo, dentro de los límites. Un miembro no puede.
+  - [x] El ejemplo cambia al tocar los puntos, antes de guardar.
+  - [x] Antes de guardar se avisa de que afecta a lo ya jugado.
+  - [x] Los botones de más y menos se usan con el dedo, con teclado y con lector de pantalla.
 - **Verificar:** pgTAP de la función, tests del ejemplo y de la pantalla.
 - **Depende de:** T2
 - **Archivos:** `supabase/migrations/`, `supabase/tests/seasons.test.sql`, `src/features/seasons/EditSeasonPage.tsx`, `src/features/seasons/Stepper.tsx`, `src/features/seasons/example.ts`

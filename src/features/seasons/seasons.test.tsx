@@ -72,3 +72,53 @@ test('un nombre repetido se explica y no se pierde lo escrito', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Elige otro'))
   expect(name).toHaveValue('Liga')
 })
+
+const adminSeason = { ...asAdmin, seasons: [season2027] }
+
+test('un admin cambia los puntos y ve el ejemplo antes de guardar', async () => {
+  const { groups } = renderApp('/g/g1/temporada', signedIn, fakeGroups([adminSeason]))
+  await click('link', 'Cambiar nombre y puntos')
+  await click('button', 'Subir Gol')
+  expect(screen.getByText('Ganas, marcas 2 goles y das 1 asistencia: 10 puntos.')).toBeVisible()
+  await click('button', 'Bajar Gol en propia')
+  await click('button', 'Bajar Mínimo de partidos')
+  await userEvent.click(screen.getByRole('radio', { name: '3 días' }))
+  expect(screen.getByText(/también para lo que ya habéis jugado/)).toBeVisible()
+  await click('button', 'Guardar')
+  expect(groups.updateSeason).toHaveBeenCalledWith('s1', {
+    name: 'Temporada 2027',
+    points: { ...season2027.points, goal: 3, ownGoal: -2 },
+    minAttendance: 40,
+    votingHours: 72,
+  })
+  await waitFor(() => expect(currentPath()).toBe('/g/g1/temporada'))
+})
+
+test('un gol en propia no puede sumar ni lo demás restar', async () => {
+  const points = { ...season2027.points, ownGoal: 0, assist: 0 }
+  const group = { ...asAdmin, seasons: [{ ...season2027, points }] }
+  renderApp('/g/g1/temporada/editar', signedIn, fakeGroups([group]))
+  expect(await screen.findByRole('button', { name: 'Subir Gol en propia' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Bajar Asistencia' })).toBeDisabled()
+})
+
+test('quien no es admin no llega a cambiar los puntos', async () => {
+  renderApp('/g/g1/temporada/editar', signedIn, fakeGroups([withSeason]))
+  await waitFor(() => expect(currentPath()).toBe('/g/g1/temporada'))
+  expect(screen.queryByRole('link', { name: 'Cambiar nombre y puntos' })).not.toBeInTheDocument()
+})
+
+test('si otro admin la cierra mientras tanto, lo dice', async () => {
+  const groups = fakeGroups([adminSeason])
+  groups.updateSeason.mockImplementationOnce(() => {
+    groups.getGroup.mockResolvedValue({
+      ...asAdmin,
+      seasons: [{ ...season2027, closedAt: '2027-12-20T20:00:00Z' }],
+    })
+    return Promise.reject(new GroupError('seasonClosed'))
+  })
+  renderApp('/g/g1/temporada/editar', signedIn, groups)
+  await click('button', 'Guardar')
+  expect(await screen.findByText('Ahora no hay ninguna temporada abierta.')).toBeVisible()
+  expect(screen.getByRole('alert')).toHaveTextContent('Otro admin ya ha cerrado')
+})

@@ -2,7 +2,7 @@ import type { Tables } from '../../shared/lib/database.types'
 import type { AppClient } from '../../shared/lib/supabase'
 import { deletePhotoFile, removePhoto, savePhoto } from '../roster/photos'
 import type { Position } from '../roster/positions'
-import type { Season } from '../seasons/season'
+import type { Season, SeasonValues } from '../seasons/season'
 import { toGroupError } from './problems'
 
 export interface GroupSummary {
@@ -83,6 +83,8 @@ export interface GroupsApi {
   removePhoto: (memberId: string) => Promise<void>
   /** Abre una temporada, con los puntos de la anterior */
   startSeason: (groupId: string, name: string) => Promise<void>
+  /** Solo si está abierta. Los puntos cuentan también para lo ya jugado */
+  updateSeason: (seasonId: string, values: SeasonValues) => Promise<void>
   /** Enlaces para ver las fotos, por su ruta. Duran una hora */
   photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
@@ -267,6 +269,24 @@ export function createGroupsApi(client: AppClient): GroupsApi {
 
     startSeason: async (groupId, name) => {
       await unwrap(client.rpc('start_season', { target_group: groupId, season_name: name }))
+    },
+
+    updateSeason: async (seasonId, { name, points, minAttendance, votingHours }) => {
+      await unwrap(
+        client.rpc('update_season', {
+          target_season: seasonId,
+          new_name: name,
+          win: points.win,
+          draw: points.draw,
+          goal: points.goal,
+          assist: points.assist,
+          own_goal: points.ownGoal,
+          clean_sheet: points.cleanSheet,
+          mvp: points.mvp,
+          attendance: minAttendance,
+          hours: votingHours,
+        }),
+      )
     },
 
     savePhoto: (groupId, memberId, photo) => savePhoto(client, groupId, memberId, photo),

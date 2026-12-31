@@ -9,16 +9,20 @@ export interface Points {
   ownGoal: number
 }
 
-export interface Season {
-  id: string
+/** Lo que un admin puede cambiar */
+export interface SeasonValues {
   name: string
-  startedAt: string
-  /** null = abierta */
-  closedAt: string | null
   points: Points
   /** Porcentaje de partidos que hay que jugar para optar al premio */
   minAttendance: number
   votingHours: number
+}
+
+export interface Season extends SeasonValues {
+  id: string
+  startedAt: string
+  /** null = abierta */
+  closedAt: string | null
 }
 
 /** Cómo se cuenta cada cosa, en el orden en que se enseña */

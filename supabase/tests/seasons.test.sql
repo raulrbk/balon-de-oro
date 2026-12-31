@@ -1,6 +1,6 @@
 begin;
 \ir util/fixtures.psql
-select plan(22);
+select plan(33);
 
 -- Un miembro que no es admin no la empieza
 select pg_temp.login('b');
@@ -58,6 +58,36 @@ reset role;
 select pg_temp.anonymous();
 select throws_ok('select * from public.seasons', '42501', 'permission denied for table seasons', 'sin sesión no se leen');
 select throws_ok($$select public.start_season('aaaaaaaa-0000-0000-0000-000000000000', 'X')$$, '42501', 'permission denied for function start_season', 'ni se empiezan');
+
+-- Cambiar nombre y puntos
+reset role;
+delete from public.seasons;
+insert into public.seasons (id, group_id, name) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000000', 'De A'),
+  ('bbbbbbbb-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000', 'De B');
+insert into public.seasons (group_id, name, started_at, closed_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', 'Antigua', now() - interval '1 year', now() - interval '1 month');
+select pg_temp.login('c');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'X', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'not_admin', 'un miembro no cambia los puntos');
+reset role;
+select pg_temp.login('a');
+select throws_ok($$select public.update_season('bbbbbbbb-0000-0000-0000-000000000001', 'X', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'not_admin', 'un admin no cambia los de otro grupo');
+select throws_ok($$select public.update_season('cccccccc-0000-0000-0000-000000000001', 'X', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'not_admin', 'una temporada inventada da la misma respuesta');
+select lives_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', ' Liga  A ', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'un admin los cambia');
+select results_eq(
+  $$select name, pts_win, pts_draw, pts_goal, pts_assist, pts_own_goal, pts_clean_sheet, pts_mvp, min_attendance, voting_hours from public.seasons where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
+  $$values ('Liga A', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'cada valor va a su sitio');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'antigua', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'season_name_taken', 'no usa el nombre de otra');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', ' ', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'name_invalid', 'no se queda sin nombre');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'Liga A', 21, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'season_values_invalid', 'fuera de los límites no se guarda');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'Liga A', null, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'season_values_invalid', 'ni con un valor vacío');
+reset role;
+update public.seasons set closed_at = clock_timestamp() where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+select pg_temp.login('a');
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'Liga A', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, 'P0001', 'season_closed', 'una cerrada no se cambia');
+reset role;
+select pg_temp.anonymous();
+select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'X', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, '42501', 'permission denied for function update_season', 'sin sesión no se cambia nada');
 
 reset role;
 select * from finish();

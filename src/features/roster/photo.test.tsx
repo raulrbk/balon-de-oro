@@ -1,31 +1,51 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { asAdmin, fakeGroups, jueves } from '../../test/fakeGroups'
 import { renderApp, signedIn } from '../../test/renderApp'
 import type { Group } from '../groups/api'
 import { GroupError } from '../groups/problems'
-import { preparePhoto } from './preparePhoto'
+import type { Square } from './framing'
+import { preparePhoto, type PreparedPhoto, type Version } from './preparePhoto'
 
 vi.mock('./preparePhoto')
 const full = new Blob(['con fondo'], { type: 'image/webp' })
 const cutout = new Blob(['sin fondo'], { type: 'image/webp' })
+const render = vi.fn((_: Square, version: Version) =>
+  Promise.resolve({ blob: version === 'full' ? full : cutout, url: `blob:${version}` }),
+)
+const start = { x: 100, y: 200, size: 400 }
+const prepared: PreparedPhoto = {
+  size: { width: 800, height: 1000 },
+  whole: { full, cutout },
+  start: { full: start, cutout: start },
+  canCut: true,
+  faceFound: true,
+  render,
+}
+const uncut: PreparedPhoto = { ...prepared, canCut: false, faceFound: null }
 
 beforeEach(() => {
   localStorage.clear()
-  vi.mocked(preparePhoto).mockReset().mockResolvedValue({ full, cutout: null, faceFound: null })
+  vi.mocked(preparePhoto).mockReset().mockResolvedValue(uncut)
+  render.mockClear()
   URL.createObjectURL = vi.fn(() => 'blob:previa')
   URL.revokeObjectURL = vi.fn()
 })
 
 const button = (name: string) => screen.findByRole('button', { name })
-const click = async (name: string) => userEvent.click(await button(name))
+const click = async (name: string) => {
+  const found = await button(name)
+  await waitFor(() => expect(found).toBeEnabled())
+  await userEvent.click(found)
+}
 const choose = async (label = 'Poner foto') =>
   userEvent.upload(
     await screen.findByLabelText(label),
     new File(['x'], 'yo.jpg', { type: 'image/jpeg' }),
   )
-const cardPhoto = () => document.querySelector('image')?.getAttribute('href')
+const cardPhoto = () =>
+  document.querySelector('image:not([visibility=hidden])')?.getAttribute('href')
 
 const withPhoto = (group: Group, id: string): Group => ({
   ...group,
@@ -37,6 +57,7 @@ test('la foto se ve en la carta antes de guardarla', async () => {
   await choose()
   await button('Guardar foto')
   expect(cardPhoto()).toBe('blob:previa')
+  await waitFor(() => expect(cardPhoto()).toBe('blob:full'))
   expect(groups.savePhoto).not.toHaveBeenCalled()
 
   await click('Guardar foto')
@@ -45,7 +66,7 @@ test('la foto se ve en la carta antes de guardarla', async () => {
 })
 
 test('se elige entre sin fondo y con fondo, y se guarda lo elegido', async () => {
-  vi.mocked(preparePhoto).mockResolvedValue({ full, cutout, faceFound: true })
+  vi.mocked(preparePhoto).mockResolvedValue(prepared)
   const { groups } = renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
   await choose()
   expect(await screen.findByRole('radio', { name: 'Sin fondo' })).toBeChecked()
@@ -59,19 +80,19 @@ test('se elige entre sin fondo y con fondo, y se guarda lo elegido', async () =>
 })
 
 test('si no se ve la cara, lo sugiere sin impedir guardarla', async () => {
-  vi.mocked(preparePhoto).mockResolvedValue({ full, cutout, faceFound: false })
+  vi.mocked(preparePhoto).mockResolvedValue({ ...prepared, faceFound: false })
   renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
   await choose()
   expect(await screen.findByText(/No se ve bien la cara/)).toBeVisible()
   // Sin una cara clara el recorte suele salir mal, así que se propone la foto entera
   expect(screen.getByRole('radio', { name: 'Con fondo' })).toBeChecked()
-  expect(await button('Guardar foto')).toBeEnabled()
+  await waitFor(async () => expect(await button('Guardar foto')).toBeEnabled())
 })
 
 test('si el móvil no puede quitar el fondo, se sigue con la foto tal cual', async () => {
   renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
   await choose()
-  expect(await button('Guardar foto')).toBeEnabled()
+  await waitFor(async () => expect(await button('Guardar foto')).toBeEnabled())
   expect(screen.queryByRole('radio', { name: 'Sin fondo' })).not.toBeInTheDocument()
 })
 
@@ -119,4 +140,41 @@ test('un admin pone la foto de un invitado', async () => {
   const group = { ...asAdmin, members: [...asAdmin.members, guest] }
   renderApp('/g/g1/fichas/p3', signedIn, fakeGroups([group]))
   expect(await screen.findByLabelText('Poner foto')).toBeInTheDocument()
+})
+
+test('la foto se mueve y se amplía a mano, y se guarda como se ve', async () => {
+  const { groups } = renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await screen.findByText(/Mueve la foto con el dedo/)).toBeVisible()
+  screen.getByRole('group', { name: /Encuadre de la foto/ }).focus()
+  await userEvent.keyboard('{ArrowDown}')
+  const size = screen.getByRole<HTMLInputElement>('slider', { name: 'Tamaño' })
+  fireEvent.change(size, { target: { value: Number(size.value) + 10 } })
+  await click('Guardar foto')
+
+  const [saved] = render.mock.lastCall!
+  expect(saved.y + saved.size / 2).toBeLessThan(start.y + start.size / 2)
+  expect(saved.size).toBeLessThan(start.size)
+  expect(groups.savePhoto).toHaveBeenCalledTimes(1)
+})
+
+test('se puede volver al encuadre automático', async () => {
+  renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  ;(await screen.findByRole('group', { name: /Encuadre de la foto/ })).focus()
+  await userEvent.keyboard('{ArrowLeft}')
+  await click('Volver a centrarla')
+  await waitFor(() => expect(render).toHaveBeenLastCalledWith(start, 'full'))
+  expect(screen.queryByRole('button', { name: 'Volver a centrarla' })).not.toBeInTheDocument()
+})
+
+test('si falla el recorte al moverla, lo dice y se puede volver a intentar', async () => {
+  render.mockRejectedValueOnce(new Error('sin memoria'))
+  renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Muévela un poco')
+  screen.getByRole('group', { name: /Encuadre de la foto/ }).focus()
+  await userEvent.keyboard('{ArrowUp}')
+  await waitFor(async () => expect(await button('Guardar foto')).toBeEnabled())
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

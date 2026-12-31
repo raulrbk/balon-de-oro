@@ -74,7 +74,6 @@ interface EditProps {
 }
 
 function EditPlayer({ groupId, player, isMe, photoUrl }: EditProps) {
-  const [preview, setPreview] = useState<string | null>(null)
   const api = useGroupsApi()
   const [name, setName] = useState(player.name)
   const [position, setPosition] = useState(player.position)
@@ -89,17 +88,11 @@ function EditPlayer({ groupId, player, isMe, photoUrl }: EditProps) {
 
   return (
     <>
-      <PlayerCard
-        name={name}
-        position={position ? POSITION_NAMES[position].short : undefined}
-        photoUrl={preview ?? photoUrl}
-        className="mx-auto w-56"
-      />
       <PhotoEditor
         groupId={groupId}
         player={player}
         canAdd={player.isActive && (isMe || !player.userId)}
-        onPreview={setPreview}
+        card={{ name, position: position ? POSITION_NAMES[position].short : undefined, photoUrl }}
       />
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField

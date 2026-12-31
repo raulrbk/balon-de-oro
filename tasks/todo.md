@@ -125,14 +125,15 @@ explicación de qué se hizo y por qué.
 - **Depende de:** T11 y tu permiso
 - **Archivos:** `docs/nube.md`
 
-### [ ] T13: Prueba en móviles y merge (S) — pide permiso
+### [x] T13: Prueba en móviles y merge (S) — pide permiso
 - **Aceptación:**
-  - [ ] Merge a `main`, con tu permiso, y web real funcionando.
-  - [ ] Fotos de la cámara y de la galería en Android y en iPhone.
+  - [x] Merge a `main`, con tu permiso, y web real funcionando.
+  - [x] Fotos de la cámara y de la galería en Android y en iPhone.
+  - [x] Encuadre a mano, añadido tras la prueba, comprobado en Android y en iPhone (PR #6).
 - **Verificar:** en los móviles, con los criterios del spec.
 - **Depende de:** T12
 - **Archivos:** ninguno
 
 ### Control final
-- [ ] Todos los criterios de éxito de `SPEC-roster.md` están marcados.
-- [ ] El spec pasa a "implementado" y empieza el de `seasons`.
+- [x] Todos los criterios de éxito de `SPEC-roster.md` están marcados.
+- [x] El spec pasa a "implementado" y empieza el de `seasons`.

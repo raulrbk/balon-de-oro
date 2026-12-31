@@ -7,13 +7,13 @@ explicación de qué se hizo y por qué.
 
 ## Fase 1: En tu PC
 
-### [ ] T1: Tabla, reglas y empezar una temporada (M)
+### [x] T1: Tabla, reglas y empezar una temporada (M)
 - **Aceptación:**
-  - [ ] Existe `seasons`, con los límites del spec y sus valores de partida.
-  - [ ] Los miembros leen las temporadas de su grupo. Nadie las de otro, ni sin sesión.
-  - [ ] Solo un admin empieza una temporada. La primera usa los valores de partida, y las demás copian
+  - [x] Existe `seasons`, con los límites del spec y sus valores de partida.
+  - [x] Los miembros leen las temporadas de su grupo. Nadie las de otro, ni sin sesión.
+  - [x] Solo un admin empieza una temporada. La primera usa los valores de partida, y las demás copian
         los de la última.
-  - [ ] No caben dos abiertas ni dos con el mismo nombre en un grupo.
+  - [x] No caben dos abiertas ni dos con el mismo nombre en un grupo.
 - **Verificar:** pgTAP escritos antes que la función, y dos peticiones a la vez contra la base local.
 - **Depende de:** Docker Desktop abierto
 - **Archivos:** `supabase/migrations/`, `supabase/tests/seasons.test.sql`, `supabase/tests/isolation.test.sql`, `src/shared/lib/database.types.ts`

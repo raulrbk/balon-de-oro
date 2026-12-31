@@ -1,6 +1,6 @@
 # Plan de implementación: seasons
 
-Estado: **propuesto** (2026-12-31)
+Estado: **aprobado** (2026-12-31)
 Spec de origen: [spec/SPEC-seasons.md](../spec/SPEC-seasons.md)
 Detalle de cada tarea: [todo.md](todo.md)
 
@@ -33,7 +33,7 @@ T1 Tabla y empezar ─ T2 Empezar y verla ─┬─ T3 Cambiar los puntos ─┐
 ## Lista de tareas
 
 ### Fase 1: En tu PC
-- [ ] T1: Tabla, reglas y empezar una temporada
+- [x] T1: Tabla, reglas y empezar una temporada
 - [ ] T2: Empezarla y ver cómo se puntúa
 - [ ] T3: Cambiar el nombre y los puntos
 - [ ] T4: Cerrar, reabrir y ver las anteriores

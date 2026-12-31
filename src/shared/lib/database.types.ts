@@ -157,6 +157,66 @@ export type Database = {
           },
         ]
       }
+      seasons: {
+        Row: {
+          closed_at: string | null
+          group_id: string
+          id: string
+          min_attendance: number
+          name: string
+          pts_assist: number
+          pts_clean_sheet: number
+          pts_draw: number
+          pts_goal: number
+          pts_mvp: number
+          pts_own_goal: number
+          pts_win: number
+          started_at: string
+          voting_hours: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          group_id: string
+          id?: string
+          min_attendance?: number
+          name: string
+          pts_assist?: number
+          pts_clean_sheet?: number
+          pts_draw?: number
+          pts_goal?: number
+          pts_mvp?: number
+          pts_own_goal?: number
+          pts_win?: number
+          started_at?: string
+          voting_hours?: number
+        }
+        Update: {
+          closed_at?: string | null
+          group_id?: string
+          id?: string
+          min_attendance?: number
+          name?: string
+          pts_assist?: number
+          pts_clean_sheet?: number
+          pts_draw?: number
+          pts_goal?: number
+          pts_mvp?: number
+          pts_own_goal?: number
+          pts_win?: number
+          started_at?: string
+          voting_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'seasons_group_id_fkey'
+            columns: ['group_id']
+            isOneToOne: false
+            referencedRelation: 'groups'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -196,6 +256,7 @@ export type Database = {
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
       set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }
+      start_season: { Args: { season_name: string; target_group: string }; Returns: string }
       update_player: {
         Args: { new_name: string; new_position: string; target_player: string }
         Returns: undefined

@@ -1,6 +1,6 @@
 # Spec: seasons — V1
 
-Estado: **propuesto** (2026-12-31)
+Estado: **aprobado** (2026-12-31)
 Módulo: `seasons` (ver [capability-map.md](capability-map.md)). Depende de: `groups`
 
 ## Objetivo
@@ -176,12 +176,6 @@ La página de privacidad no cambia: aquí no se guarda ningún dato personal.
 
 - **Puntos de partida**, con el gol en propia a -1.
 - **El admin abre y cierra la temporada** cuando quiere.
-
-## Preguntas abiertas
-
-1. **Cambiar los puntos a mitad de temporada.** Propuesta: se puede, con un aviso, y se recalcula
-   todo. La alternativa es bloquearlos tras el primer partido: más justo, pero no deja corregir unos
-   puntos mal pensados.
-2. **Reabrir la última temporada.** Propuesta: se puede. La alternativa es que cerrar sea definitivo.
-3. **Empezar la temporada a mano.** Propuesta: la empieza el admin con un toque. La alternativa es
-   que cada grupo nuevo nazca con una abierta: un paso menos, pero con un nombre que nadie eligió.
+- **Los puntos se pueden cambiar a mitad de temporada**, con un aviso. Se recalcula todo.
+- **La última temporada se puede reabrir** si no hay otra abierta.
+- **La primera la empieza el admin con un toque.** No se crea sola con el grupo.

@@ -1,6 +1,6 @@
 # Modelo de datos — V1
 
-Estado: **aprobado (revisión 5)** (2026-12-30).
+Estado: **aprobado (revisión 6)** (2026-12-31).
 Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 
 ## Historial de decisiones del autor (2026-12-21)
@@ -25,6 +25,8 @@ Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 | R5 | **Un solo nombre** por ficha, sin apodo ni email | `players` se queda con `display_name`. La cuenta se vincula con un enlace, no con el email |
 | R5 | Un invitado recupera su ficha con un **enlace personal** | Tabla `player_invites`, de un solo uso |
 | R5 | Las fotos se guardan **sin fondo** si la persona quiere, y solo las ve su grupo | `players.photo_path` y el almacén privado `fotos` |
+| R6 | La temporada **la abre y la cierra un admin** cuando quiere, sin ir atada al año | `seasons.started_at` y `closed_at` sustituyen a `year` e `is_active`. Una sola sin cerrar por grupo |
+| R6 | Cerrada no se toca, pero la **última se puede reabrir** | Lo comprueban `update_season` y `reopen_season` |
 
 ## Diagrama
 
@@ -74,11 +76,11 @@ erDiagram
         timestamptz created_at
     }
     SEASONS {
-        bigint id PK
+        uuid id PK
         uuid group_id FK
-        int year "único por grupo"
-        text name
-        boolean is_active "una por grupo"
+        text name "único por grupo"
+        timestamptz started_at
+        timestamptz closed_at "null = abierta, una por grupo"
         int pts_win
         int pts_draw
         int pts_goal
@@ -86,7 +88,7 @@ erDiagram
         int pts_own_goal
         int pts_clean_sheet
         int pts_mvp
-        numeric min_attendance
+        int min_attendance "0 a 100 %"
         int voting_hours "48"
     }
     FORMATIONS {
@@ -101,7 +103,7 @@ erDiagram
     MATCHES {
         uuid id PK
         uuid group_id FK
-        bigint season_id FK
+        uuid season_id FK
         date played_on
         smallint format "5 | 7"
         text status "scheduled | played"
@@ -194,7 +196,8 @@ migrar los partidos existentes.
 | `players.photo_path` | roster | La ruta, no una dirección pública | El almacén es privado: la foto se pide con un enlace que caduca |
 | `players.preferred_position` | roster | Opcional, por líneas | En la alineación se sugiere colocar al jugador en su posición natural |
 | `players.is_active` | roster | Dar de baja en lugar de borrar | Borrar rompería el historial. La baja lo oculta de las alineaciones nuevas |
-| `seasons` | seasons | Pesos de puntuación como columnas, por grupo y año | Columnas con tipo, con `check` y fáciles de leer. Cada grupo tiene su fórmula |
+| `seasons` | seasons | Pesos de puntuación como columnas, por grupo y temporada | Columnas con tipo, con `check` y fáciles de leer. Cada grupo tiene su fórmula |
+| `seasons.closed_at` | seasons | Una fecha, no un booleano ni un año | Vacía es abierta. Dice también cuándo se cerró, y permite temporadas que cruzan el año |
 | `formations` | matches | **Tabla de catálogo**, no un enum ni una lista en el código | La lista se amplía sin desplegar código y queda preparada para formaciones de grupo |
 | `matches.status` | matches | Dos estados, `scheduled` y `played` | Es el flujo real: alineación antes y resultado después. Un partido sin jugar no cuenta en el ranking ni se vota |
 | `matches.format` | matches | `check in (5, 7)` | Añadir el 11 es ampliar el `check` y cargar sus formaciones |
@@ -276,7 +279,7 @@ El seed de pruebas crea **dos grupos** con admin, miembros, un invitado, un part
 | **Sin cambios de minuto** | No se sabe quién entró ni cuándo. Un suplente cuenta como jugado | Tabla `substitutions`. Coste medio |
 | **Portero fijo sustituido** | La portería a cero va al titular en `GK` aunque lo cambiaran | Se arreglaría con los cambios de minuto |
 | El anonimato es **a nivel de app** | Quien tenga acceso al panel de Supabase puede ver los votos | Criptografía. No compensa para grupos de amigos |
-| Cambiar los pesos es **retroactivo** | Se recalcula toda la temporada | Guardar los pesos en cada partido |
+| Cambiar los pesos es **retroactivo** | Se recalcula toda la temporada abierta. La app avisa antes | Guardar los pesos en cada partido |
 | **Sin historial de correcciones** | Corregir un resultado no deja rastro ni reabre la votación | `audit_log` con un trigger |
 | **No hay superadmin** y **cualquiera crea grupos**, hasta 5 por cuenta | Hay que moderar desde el panel de Supabase | Rol de plataforma |
 | Quien tenga el **enlace de invitación** puede entrar | Si se reenvía fuera del grupo, entra un desconocido | Caduca, se anula y se expulsa. Se podría exigir la aprobación de un admin |

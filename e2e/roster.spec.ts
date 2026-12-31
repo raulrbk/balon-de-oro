@@ -24,6 +24,27 @@ async function photoWithPlace(page: Page): Promise<Buffer> {
   return Buffer.concat([jpeg.subarray(0, 2), header, place, jpeg.subarray(2)])
 }
 
+/** Mueve los dedos sobre el centro de la carta, de unas posiciones a otras, como en un móvil */
+async function touchCard(page: Page, from: [number, number][], to: [number, number][]) {
+  const box = (await page.getByRole('group', { name: /Encuadre de la foto/ }).boundingBox())!
+  const device = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', progress = 0) =>
+    device.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints:
+        type === 'touchEnd'
+          ? []
+          : from.map(([x, y], id) => ({
+              id,
+              x: box.x + box.width / 2 + x + (to[id]![0] - x) * progress,
+              y: box.y + box.height / 2 + y + (to[id]![1] - y) * progress,
+            })),
+    })
+  await send('touchStart')
+  for (const progress of [0.25, 0.5, 0.75, 1]) await send('touchMove', progress)
+  await send('touchEnd')
+}
+
 const accessToken = (page: Page) =>
   page.evaluate(
     () =>
@@ -78,6 +99,50 @@ test('la foto la ve el grupo, sin el lugar donde se hizo, y nadie de fuera', asy
     })
   expect((await asked(beto)).ok()).toBe(true)
   expect((await asked(extrano)).ok()).toBe(false)
+})
+
+test('la foto se mueve con un dedo y se amplía con dos, sin mover la página', async ({ page }) => {
+  await createGroup(page, 'Los del jueves', 'Ana')
+  await page.getByRole('link', { name: 'Completar mi ficha' }).click()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'yo.jpg', mimeType: 'image/jpeg', buffer: await photoWithPlace(page) })
+  const size = page.getByRole('slider', { name: 'Tamaño' })
+  await expect(size).toBeVisible({ timeout: 30_000 })
+  const place = () =>
+    page
+      .locator('image')
+      .first()
+      .evaluate((image) => ['x', 'y', 'width'].map((name) => Number(image.getAttribute(name))))
+  const [x, y, width] = await place()
+
+  await touchCard(page, [[0, 0]], [[20, 40]])
+  const moved = await place()
+  // La carta mide 224 puntos de ancho en pantalla y 100 en su dibujo
+  expect(moved[0]).toBeCloseTo(x! + 20 / 2.24, 0)
+  expect(moved[1]).toBeCloseTo(y! + 40 / 2.24, 0)
+  expect(moved[2]).toBeCloseTo(width!, 1)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+
+  const before = Number(await size.inputValue())
+  await touchCard(
+    page,
+    [
+      [-20, 0],
+      [20, 0],
+    ],
+    [
+      [-40, 0],
+      [40, 0],
+    ],
+  )
+  expect((await place())[2]).toBeCloseTo(width! * 2, 0)
+  expect(Number(await size.inputValue())).toBeGreaterThan(before)
+
+  await page.getByRole('button', { name: 'Volver a centrarla' }).click()
+  expect(await place()).toEqual([x, y, width])
+  await page.getByRole('button', { name: 'Guardar foto' }).click()
+  await expect(page.getByText('Cambiar foto')).toBeVisible()
 })
 
 test('un invitado se queda con su ficha con el enlace personal', async ({ browser }) => {

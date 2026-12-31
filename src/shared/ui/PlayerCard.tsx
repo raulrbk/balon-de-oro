@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { fitName } from './cardName'
+import { PHOTO_AREA } from './photoArea'
 
 // Silueta y capas de spec/design.md, en un lienzo de 100 × 132
 const BIB =
@@ -19,6 +20,8 @@ interface Props {
   /** Siglas: POR, DEF, MED o DEL */
   position?: string
   photoUrl?: string
+  /** En vez de `photoUrl`, para dibujar la foto de otra forma dentro del mismo hueco */
+  photo?: ReactNode
   team?: keyof typeof TEAMS
   className?: string
 }
@@ -35,6 +38,7 @@ export default function PlayerCard({
   name,
   position,
   photoUrl,
+  photo,
   team = 'a',
   className = '',
 }: Props) {
@@ -74,25 +78,26 @@ export default function PlayerCard({
             opacity="0.3"
           />
         ))}
-        {photoUrl ? (
-          <image
-            href={photoUrl}
-            x="9"
-            y="5"
-            width="82"
-            height="82"
-            preserveAspectRatio="xMidYMin slice"
-          />
-        ) : (
-          <text
-            x="50"
-            y="66"
-            textAnchor="middle"
-            className="fill-tinta font-display text-[34px] font-bold"
-          >
-            {initialsOf(name)}
-          </text>
-        )}
+        {photo ??
+          (photoUrl ? (
+            <image
+              href={photoUrl}
+              x={PHOTO_AREA.x}
+              y={PHOTO_AREA.y}
+              width={PHOTO_AREA.size}
+              height={PHOTO_AREA.size}
+              preserveAspectRatio="xMidYMin slice"
+            />
+          ) : (
+            <text
+              x="50"
+              y="66"
+              textAnchor="middle"
+              className="fill-tinta font-display text-[34px] font-bold"
+            >
+              {initialsOf(name)}
+            </text>
+          ))}
       </g>
 
       <path d={BAND} className="fill-papel" />

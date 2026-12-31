@@ -45,6 +45,17 @@ fondo" y "Con fondo". Si el móvil no puede recortar, se sigue con la foto tal c
 - La foto se reduce en el móvil antes de subirla, a unos 600 px y menos de 500 KB. Al rehacerla se
   pierden los datos ocultos, como el lugar donde se hizo.
 
+**Encuadre a mano** (añadido el 2026-12-31, tras usarlo con fotos reales):
+
+- La app propone un encuadre con la frente, el pelo y los hombros dentro del hueco del peto.
+- **Un dedo mueve la foto y dos la amplían,** sobre la propia carta. También hay una barra de tamaño y
+  se puede mover con las flechas del teclado, para quien no pueda hacer el gesto.
+- La foto se puede llevar más allá de su borde, para que quepa la cabeza si se hizo muy justa. Lo que
+  falta deja ver el fondo de la carta. Sin fondo no se nota; con fondo se ve el corte.
+- El recorte se repite con el encuadre final, así que se guarda lo mismo que se ve.
+- **"Volver a centrarla"** recupera el encuadre de la app.
+- Solo se guarda la foto ya encuadrada: para cambiar el encuadre otro día hay que elegirla otra vez.
+
 ## Cambios en el modelo de datos
 
 Recogidos en la revisión 5 de [data-model.md](data-model.md).
@@ -140,6 +151,7 @@ Hereda los límites globales. Propios de este módulo:
 
 - [ ] Poner foto y posición desde el móvil lleva menos de 1 minuto.
 - [ ] La carta se ve bien con foto sin fondo, con fondo y sin foto.
+- [ ] La foto se mueve y se amplía con los dedos, y la frente cabe entera.
 - [ ] Una foto no se puede abrir desde otro grupo ni sin sesión, tampoco con su dirección exacta.
 - [ ] La foto subida no lleva los datos ocultos de la original.
 - [ ] Un miembro solo cambia su ficha. Un admin, además, la de los demás, según la tabla de funciones.
@@ -153,7 +165,7 @@ Hereda los límites globales. Propios de este módulo:
 
 - Estadísticas en la carta: van en `player-cards`, V2.
 - Peto dorado del líder: necesita `standings`.
-- Retocar el recorte a mano o mover la foto con los dedos: se valora tras usarlo.
+- Retocar a mano la silueta del recorte: se valora tras usarlo.
 - Salirse de un grupo y borrar la cuenta: van en `player-profile`.
 
 ## Decisiones del autor (2026-12-30)

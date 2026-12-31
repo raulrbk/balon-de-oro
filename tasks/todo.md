@@ -64,17 +64,17 @@ explicación de qué se hizo y por qué.
 
 ## Fase 2: Publicación
 
-### [ ] T6: Push y PR (S) — pide permiso
+### [x] T6: Push y PR (S) — pide permiso
 - **Aceptación:**
-  - [ ] El diff está revisado, sin secretos, y la CI está en verde.
+  - [x] El diff está revisado, sin secretos, y la CI está en verde.
 - **Verificar:** estado de la CI en GitHub.
 - **Depende de:** Control A y tu permiso
 - **Archivos:** `README.md`
 
-### [ ] T7: Tabla en la nube (S) — pide permiso
+### [x] T7: Tabla en la nube (S) — pide permiso
 - **Aceptación:**
-  - [ ] Ves la lista de cambios antes de aplicarla.
-  - [ ] La nube queda igual que tu PC, y los grupos que ya existen no cambian.
+  - [x] Ves la lista de cambios antes de aplicarla.
+  - [x] La nube queda igual que tu PC, y los grupos que ya existen no cambian.
 - **Verificar:** comparación de permisos y reglas, y revisor de seguridad de Supabase.
 - **Depende de:** T6 y tu permiso
 - **Archivos:** `docs/nube.md`

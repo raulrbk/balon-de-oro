@@ -102,3 +102,9 @@ que son esperables:
 - **Funciones `SECURITY DEFINER` que puede ejecutar quien tiene sesión.** Es el diseño: las tablas no
   se escriben directamente, y cada función comprueba quién la llama. Lo cubren los tests pgTAP.
 - **Contraseñas filtradas sin comprobar.** La app no usa contraseñas.
+
+Aviso pendiente de decidir, visto por primera vez el 2026-12-31:
+
+- **Código de menos de 8 cifras.** El nuestro tiene 6 y dura 1 hora, el máximo que recomienda Supabase.
+  Pasar a 8 lo hace cien veces más difícil de adivinar. Hay que cambiar a la vez el ajuste de la nube,
+  `supabase/config.jsonc` y la pantalla del código.

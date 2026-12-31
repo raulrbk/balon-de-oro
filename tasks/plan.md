@@ -42,8 +42,8 @@ T1 Tabla y empezar ─ T2 Empezar y verla ─┬─ T3 Cambiar los puntos ─┐
 **Control A:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 
 ### Fase 2: Publicación
-- [ ] T6: Push y PR (pide permiso)
-- [ ] T7: Tabla en la nube (pide permiso)
+- [x] T6: Push y PR (pide permiso)
+- [x] T7: Tabla en la nube (pide permiso)
 - [ ] T8: Prueba en móviles y merge (pide permiso)
 
 ## Qué necesito de ti

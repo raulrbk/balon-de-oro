@@ -36,8 +36,8 @@ T1 Tabla y empezar ─ T2 Empezar y verla ─┬─ T3 Cambiar los puntos ─┐
 - [x] T1: Tabla, reglas y empezar una temporada
 - [x] T2: Empezarla y ver cómo se puntúa
 - [x] T3: Cambiar el nombre y los puntos
-- [ ] T4: Cerrar, reabrir y ver las anteriores
-- [ ] T5: E2E
+- [x] T4: Cerrar, reabrir y ver las anteriores
+- [x] T5: E2E
 
 **Control A:** todo pasa en un clon limpio y pruebas la app en local antes de publicar nada.
 

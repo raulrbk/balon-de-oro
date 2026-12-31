@@ -38,21 +38,21 @@ explicación de qué se hizo y por qué.
 - **Depende de:** T2
 - **Archivos:** `supabase/migrations/`, `supabase/tests/seasons.test.sql`, `src/features/seasons/EditSeasonPage.tsx`, `src/features/seasons/Stepper.tsx`, `src/features/seasons/example.ts`
 
-### [ ] T4: Cerrar, reabrir y ver las anteriores (M)
+### [x] T4: Cerrar, reabrir y ver las anteriores (M)
 - **Aceptación:**
-  - [ ] Cerrar pide confirmación. Una cerrada ya no se puede cambiar.
-  - [ ] Se puede reabrir la última, solo si no hay otra abierta.
-  - [ ] Se ven las anteriores, con sus fechas y sus puntos.
-  - [ ] La siguiente conserva los puntos de la anterior.
+  - [x] Cerrar pide confirmación. Una cerrada ya no se puede cambiar.
+  - [x] Se puede reabrir la última, solo si no hay otra abierta.
+  - [x] Se ven las anteriores, con sus fechas y sus puntos.
+  - [x] La siguiente conserva los puntos de la anterior.
 - **Verificar:** pgTAP de las dos funciones y tests de la pantalla.
 - **Depende de:** T2
 - **Archivos:** `supabase/migrations/`, `supabase/tests/seasons.test.sql`, `src/features/seasons/SeasonPage.tsx`, `src/features/seasons/PastSeasons.tsx`
 
-### [ ] T5: E2E (S)
+### [x] T5: E2E (S)
 - **Aceptación:**
-  - [ ] Un admin empieza la temporada y cambia un valor, y otra persona del grupo lo ve.
-  - [ ] La cierra y empieza otra, con los mismos puntos.
-  - [ ] Con dos grupos, cada uno enseña su temporada.
+  - [x] Un admin empieza la temporada y cambia un valor, y otra persona del grupo lo ve.
+  - [x] La cierra y empieza otra, con los mismos puntos.
+  - [x] Con dos grupos, cada uno enseña su temporada.
 - **Verificar:** `npm run test:e2e`.
 - **Depende de:** T3 y T4
 - **Archivos:** `e2e/seasons.spec.ts`

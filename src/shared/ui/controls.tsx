@@ -64,6 +64,15 @@ export function TextField({
   )
 }
 
+/** Etiqueta con aspecto de pestaña para un `radio` oculto que lleva dentro */
+export function ChoiceLabel({ children }: { children: ReactNode }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center rounded-control bg-noche px-3 font-semibold has-checked:bg-papel has-checked:text-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white">
+      {children}
+    </label>
+  )
+}
+
 /** Aviso de que algo ha ido mal y qué hacer. No enseña nada si no hay mensaje */
 export function Alert({ id, children }: { id?: string; children: ReactNode }) {
   if (!children) return null

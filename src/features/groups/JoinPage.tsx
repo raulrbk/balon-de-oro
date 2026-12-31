@@ -79,6 +79,12 @@ function JoinForm({ token, groupName }: { token: string; groupName: string }) {
         />
         <p>Así te verán tus amigos en el grupo.</p>
         <Alert>{incomplete ? PROBLEM_MESSAGES.nameInvalid : messageFor(join.error)}</Alert>
+        {join.error instanceof GroupError && join.error.problem === 'nameTaken' && (
+          <p>
+            ¿Te habían añadido como invitado? Entonces pide a un admin tu enlace personal:
+            conservarás esa ficha.
+          </p>
+        )}
         <Button type="submit" variant="primary" disabled={join.isPending}>
           {join.isPending ? 'Entrando…' : 'Unirme'}
         </Button>

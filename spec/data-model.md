@@ -1,6 +1,6 @@
 # Modelo de datos — V1
 
-Estado: **aprobado (revisión 4)** (2026-12-28).
+Estado: **aprobado (revisión 5)** (2026-12-30).
 Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 
 ## Historial de decisiones del autor (2026-12-21)
@@ -18,10 +18,13 @@ Cada tabla la crea el módulo que es su "dueño", con su propia migración.
 | R3 | Posiciones **por líneas** | `position in ('GK', 'DEF', 'MID', 'FWD')` |
 | R3 | Hay **suplentes** | `match_players.is_substitute`. Los suplentes no ocupan casilla |
 | R3 | Los equipos tienen **nombre**, por defecto "A" y "B" | `match_teams.name` |
-| R3 | Las cartas de la alineación muestran foto, nombre o apodo y posición | `players.avatar_url` y `players.preferred_position`. Las cartas con medias siguen en la V2 |
+| R3 | Las cartas de la alineación muestran foto, nombre y posición | `players.photo_path` y `players.preferred_position`. Las cartas con medias siguen en la V2 |
 | R4 | Se invita con un **enlace de WhatsApp** que caduca a los 7 días. Solo lo hacen los admins | Tabla `group_invites`, con un enlace vivo por grupo |
 | R4 | Estar en un grupo es tener una ficha en él | `players` la crea `groups` con lo básico, y `roster` la amplía |
 | R4 | Máximo de **5 grupos creados** por cuenta | Lo comprueba `create_group` |
+| R5 | **Un solo nombre** por ficha, sin apodo ni email | `players` se queda con `display_name`. La cuenta se vincula con un enlace, no con el email |
+| R5 | Un invitado recupera su ficha con un **enlace personal** | Tabla `player_invites`, de un solo uso |
+| R5 | Las fotos se guardan **sin fondo** si la persona quiere, y solo las ve su grupo | `players.photo_path` y el almacén privado `fotos` |
 
 ## Diagrama
 
@@ -32,6 +35,7 @@ erDiagram
     GROUPS ||--|{ GROUP_ADMINS : "tiene"
     GROUPS ||--o{ PLAYERS : "plantilla"
     GROUPS ||--o| GROUP_INVITES : "enlace vivo"
+    PLAYERS ||--o| PLAYER_INVITES : "enlace personal"
     GROUPS ||--o{ SEASONS : "temporadas"
     SEASONS ||--o{ MATCHES : "contiene"
     MATCHES ||--|{ MATCH_TEAMS : "2 equipos"
@@ -57,12 +61,17 @@ erDiagram
         uuid id PK
         uuid group_id FK
         text display_name
-        text nickname
-        text email "único por grupo"
         uuid user_id FK "null = invitado"
         text preferred_position "GK|DEF|MID|FWD, opcional"
-        text avatar_url
+        text photo_path "almacén privado fotos"
         boolean is_active
+    }
+    PLAYER_INVITES {
+        uuid player_id PK,FK
+        text token "único, un solo uso"
+        timestamptz expires_at "7 días"
+        uuid created_by FK
+        timestamptz created_at
     }
     SEASONS {
         bigint id PK
@@ -181,7 +190,8 @@ migrar los partidos existentes.
 | `group_admins` | groups | Tabla aparte, no una columna `role` en `players` | Un jugador edita su propio perfil. Con el rol en su fila podría hacerse admin él mismo |
 | `group_invites` | groups | Una fila por grupo, no un historial | Renovar sustituye y anular borra: no queda un enlace antiguo vivo por descuido. Solo la leen los admins |
 | `players` | groups (base) y roster (resto) | Una fila por **persona y grupo**, con `user_id` opcional | Permite invitados sin cuenta. Una cuenta puede estar en varios grupos con estadísticas separadas |
-| `players.email` | roster | Único dentro del grupo, en minúsculas | Al entrar, la cuenta se vincula con todas sus fichas, en cualquier grupo |
+| `player_invites` | roster | Un enlace por ficha sin cuenta, de un solo uso | Decide el admin, que sabe a quién se lo manda. Elegir de una lista dejaría quedarse con la ficha de otro |
+| `players.photo_path` | roster | La ruta, no una dirección pública | El almacén es privado: la foto se pide con un enlace que caduca |
 | `players.preferred_position` | roster | Opcional, por líneas | En la alineación se sugiere colocar al jugador en su posición natural |
 | `players.is_active` | roster | Dar de baja en lugar de borrar | Borrar rompería el historial. La baja lo oculta de las alineaciones nuevas |
 | `seasons` | seasons | Pesos de puntuación como columnas, por grupo y año | Columnas con tipo, con `check` y fáciles de leer. Cada grupo tiene su fórmula |
@@ -220,13 +230,12 @@ migrar los partidos existentes.
   - Un partido `scheduled` se puede borrar (no se jugó).
   - Un partido `played` no se borra en V1, solo se corrige.
   - Un jugador con historial se da de baja, no se borra.
-- **D10. Cada jugador edita solo su apodo, su foto y su posición natural.** La RLS decide qué
+- **D10. Cada jugador edita solo su nombre, su foto y su posición natural.** La RLS decide qué
   *filas* se pueden tocar, pero no qué *columnas*. Con una política de "edita tu fila", un
-  jugador podría cambiar también su `group_id`, su `email` o su `user_id`. Por eso la edición
-  pasa por una RPC, `update_my_profile`, y no hay `update` directo sobre `players` para quien
-  no es admin.
-- **D11. El email solo lo ven los admins del grupo y su dueño.** El resto de miembros lee la
-  plantilla sin esa columna.
+  jugador podría cambiar también su `group_id` o su `user_id`. Por eso la edición pasa por
+  funciones que no aceptan nada más.
+- **D11. No se guardan emails en las tablas de la app.** Solo los tiene `auth.users`, que no se
+  puede consultar desde fuera.
 - **D12. Las escrituras pasan por funciones**, sin `insert`, `update` ni `delete` directo desde la
   app. Cada función comprueba quién la llama. Las tablas solo se leen, con RLS.
 - **D13. Una persona expulsada conserva su ficha de baja.** Deja de ver el grupo y no puede volver
@@ -254,7 +263,7 @@ El seed de pruebas crea **dos grupos** con admin, miembros, un invitado, un part
 | Miembro de A y B | Ver los dos grupos por separado | Que las estadísticas se mezclen entre grupos |
 | Sin grupo | Crear su propio grupo y ser su admin | Ver nada de A ni de B |
 | Anónimo | — | Leer o escribir cualquier cosa |
-| Cualquier miembro | Ver su voto y los recuentos, y editar su apodo, foto y posición natural | Cambiar su `group_id`, `email` o `user_id`, ver el email de otros, ver quién votó a quién, cambiar su voto, votar fuera de plazo o sin estar convocado |
+| Cualquier miembro | Ver su voto y los recuentos, y editar su nombre, foto y posición natural | Cambiar su `group_id` o `user_id`, abrir fotos de otro grupo, ver quién votó a quién, cambiar su voto, votar fuera de plazo o sin estar convocado |
 
 ## Limitaciones conocidas
 

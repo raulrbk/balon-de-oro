@@ -1,6 +1,6 @@
 # Spec: groups — V1
 
-Estado: **aprobado** (2026-12-28)
+Estado: **implementado** (2026-12-30)
 Módulo: `groups` (ver [capability-map.md](capability-map.md)). Depende de: `identity`
 
 ## Objetivo
@@ -150,18 +150,18 @@ Hereda los límites globales. Propios de este módulo:
 
 ## Success Criteria
 
-- [ ] Crear un grupo desde el móvil lleva menos de 1 minuto.
-- [ ] Desde el enlace hasta estar dentro del grupo, con Google, lleva menos de 1 minuto.
-- [ ] Un miembro de A no puede leer ni escribir ninguna fila de B, tampoco llamando a la API a mano.
-- [ ] Sin sesión no se puede leer ni ejecutar nada.
-- [ ] Un miembro que no es admin no puede invitar, expulsar, nombrar admins ni ver el token.
-- [ ] Un enlace caducado, anulado o inventado no deja entrar y no revela si el grupo existe.
-- [ ] Quien ya está dentro y vuelve a tocar el enlace va a su grupo, sin duplicarse.
-- [ ] Una persona expulsada deja de ver el grupo y no puede volver con el mismo enlace.
-- [ ] Un grupo nunca se queda sin admin.
-- [ ] Con dos grupos, se puede cambiar de uno a otro y la app recuerda el último.
-- [ ] La vista previa del enlace se ve bien en WhatsApp, en Android y en iPhone.
-- [ ] `npm run check`, los tests pgTAP y los E2E pasan en CI.
+- [x] Crear un grupo desde el móvil lleva menos de 1 minuto.
+- [x] Desde el enlace hasta estar dentro del grupo, con Google, lleva menos de 1 minuto.
+- [x] Un miembro de A no puede leer ni escribir ninguna fila de B, tampoco llamando a la API a mano.
+- [x] Sin sesión no se puede leer ni ejecutar nada.
+- [x] Un miembro que no es admin no puede invitar, expulsar, nombrar admins ni ver el token.
+- [x] Un enlace caducado, anulado o inventado no deja entrar y no revela si el grupo existe.
+- [x] Quien ya está dentro y vuelve a tocar el enlace va a su grupo, sin duplicarse.
+- [x] Una persona expulsada deja de ver el grupo y no puede volver con el mismo enlace.
+- [x] Un grupo nunca se queda sin admin.
+- [x] Con dos grupos, se puede cambiar de uno a otro y la app recuerda el último.
+- [x] La vista previa del enlace se ve bien en WhatsApp, en Android y en iPhone.
+- [x] `npm run check`, los tests pgTAP y los E2E pasan en CI.
 
 ## Out of Scope (Deferred)
 

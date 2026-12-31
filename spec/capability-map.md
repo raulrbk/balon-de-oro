@@ -14,7 +14,7 @@ Uso principal desde el móvil.
 | `platform` | Scaffold, tooling (lint, format, tests, CI), Supabase local, deploy | — | V1 |
 | `identity` | Login con Google o código por email, sesión, logout | platform | V1 |
 | `groups` | Crear grupo, admins por grupo, fichas básicas de los miembros, cambiar de grupo activo, enlace de invitación por WhatsApp, aislamiento RLS entre grupos | identity | V1 |
-| `roster` | Plantilla completa: foto, posición, invitados sin cuenta y vinculación por email o por invitación | groups | V1 |
+| `roster` | Plantilla completa: foto, posición, invitados sin cuenta y enlace personal para darles su ficha | groups | V1 |
 | `seasons` | Temporadas por grupo, temporada activa, pesos de puntuación configurables | groups | V1 |
 | `matches` | Registrar partido + alineaciones, historial de partidos | roster, seasons | V1 |
 | `mvp-voting` | Voto MVP anónimo, solo quien jugó, cierre por plazo | matches | V1 |

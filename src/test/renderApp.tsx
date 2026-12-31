@@ -21,11 +21,11 @@ export const currentPath = () => screen.getByTestId('ruta').textContent
 /** La app entera, en una ruta y con una sesión, sin red */
 export function renderApp(path: string, state: AuthState = signedIn, groups = fakeGroups()) {
   const { auth, set } = fakeAuth(state)
-  render(
+  const { unmount } = render(
     <MemoryRouter initialEntries={[path]}>
       <App auth={auth} groups={groups} />
       <Path />
     </MemoryRouter>,
   )
-  return { auth, set, groups }
+  return { auth, set, groups, unmount }
 }

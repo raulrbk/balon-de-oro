@@ -6,8 +6,24 @@ export const jueves: Group = {
   id: 'g1',
   name: 'Los del jueves',
   members: [
-    { id: 'p1', userId: 'u-ana', name: 'Ana', isAdmin: true, isActive: true },
-    { id: 'p2', userId: 'u1', name: 'Dani', isAdmin: false, isActive: true },
+    {
+      id: 'p1',
+      userId: 'u-ana',
+      name: 'Ana',
+      isAdmin: true,
+      isActive: true,
+      position: null,
+      photoPath: null,
+    },
+    {
+      id: 'p2',
+      userId: 'u1',
+      name: 'Dani',
+      isAdmin: false,
+      isActive: true,
+      position: null,
+      photoPath: null,
+    },
   ],
 }
 
@@ -37,6 +53,27 @@ export function fakeGroups(groups: Group[] = []) {
     renameGroup: vi.fn<GroupsApi['renameGroup']>(() => Promise.resolve()),
     setAdmin: vi.fn<GroupsApi['setAdmin']>(() => Promise.resolve()),
     removeMember: vi.fn<GroupsApi['removeMember']>(() => Promise.resolve()),
+    updatePlayer: vi.fn<GroupsApi['updatePlayer']>(() => Promise.resolve()),
+    addGuest: vi.fn<GroupsApi['addGuest']>(() => Promise.resolve('p-nueva')),
+    getPlayerInvite: vi.fn<GroupsApi['getPlayerInvite']>(() => Promise.resolve(null)),
+    renewPlayerInvite: vi.fn<GroupsApi['renewPlayerInvite']>(() => Promise.resolve()),
+    previewPlayerInvite: vi.fn<GroupsApi['previewPlayerInvite']>(() =>
+      Promise.resolve({
+        groupName: 'Los del jueves',
+        playerName: 'Rubén',
+        position: 'GK',
+        replaces: false,
+        ownPhoto: null,
+      }),
+    ),
+    claimPlayer: vi.fn<GroupsApi['claimPlayer']>(() => Promise.resolve('g1')),
+    savePhoto: vi.fn<GroupsApi['savePhoto']>(() => Promise.resolve()),
+    removePhoto: vi.fn<GroupsApi['removePhoto']>(() => Promise.resolve()),
+    photoLinks: vi.fn<GroupsApi['photoLinks']>((paths) =>
+      Promise.resolve(
+        Object.fromEntries(paths.map((path) => [path, `https://fotos.local/${path}`])),
+      ),
+    ),
     readmitMember: vi.fn<GroupsApi['readmitMember']>(() => Promise.resolve()),
   } satisfies GroupsApi
 }

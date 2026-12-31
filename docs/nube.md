@@ -93,6 +93,9 @@ npx supabase db push --remote=xmsiyushoacwhudxqktp             # la aplica, tras
 El identificador va siempre escrito, para no aplicar nada en otro proyecto. Los datos de prueba de
 `seed.sql` no se suben. La web de prueba de cada PR y la web real comparten esta base de datos.
 
+El almacén `fotos` también se crea con las migraciones. Es **privado**, de 500 KB por foto. No hay que
+hacerlo público desde el panel: cualquiera con la dirección podría ver las caras.
+
 Avisos del [revisor de seguridad](https://supabase.com/dashboard/project/xmsiyushoacwhudxqktp/advisors/security)
 que son esperables:
 

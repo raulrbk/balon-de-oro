@@ -12,7 +12,9 @@ const button = (name: string) => screen.findByRole('button', { name })
 const invite = { token: 'abc123', expiresAt: '2027-01-04T10:00:00Z' }
 
 test('el enlace de WhatsApp lleva el mensaje bien escrito, con tildes y símbolos', () => {
-  const url = new URL(whatsAppUrl('Pádel & Fútbol 100%', 'abc123'))
+  const url = new URL(
+    whatsAppUrl('Únete a Pádel & Fútbol 100% en Balón de Oro:', inviteUrl('abc123')),
+  )
   expect(url.origin + url.pathname).toBe('https://wa.me/')
   expect([...url.searchParams.keys()]).toEqual(['text'])
   expect(url.searchParams.get('text')).toBe(
@@ -22,7 +24,7 @@ test('el enlace de WhatsApp lleva el mensaje bien escrito, con tildes y símbolo
 
 test('quien no es admin no ve cómo invitar, ni se pide el enlace', async () => {
   const { groups } = renderApp('/g/g1', signedIn, fakeGroups([jueves]))
-  expect(await screen.findByText('Dani (tú)')).toBeVisible()
+  expect(await screen.findByRole('link', { name: 'Dani (tú)' })).toBeVisible()
   expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument()
   expect(groups.getInvite).not.toHaveBeenCalled()
 })
@@ -37,7 +39,10 @@ test('sin enlace vivo, el admin lo crea y aparece el botón de WhatsApp', async 
 
   expect(groups.renewInvite).toHaveBeenCalledWith('g1')
   const link = await screen.findByRole('link', { name: 'Invitar por WhatsApp' })
-  expect(link).toHaveAttribute('href', whatsAppUrl('Los del jueves', 'abc123'))
+  expect(link).toHaveAttribute(
+    'href',
+    whatsAppUrl('Únete a Los del jueves en Balón de Oro:', inviteUrl('abc123')),
+  )
   expect(screen.getByText(/Caduca el 4 de enero/)).toBeVisible()
 })
 
@@ -88,5 +93,6 @@ test('si el nombre está cogido, se puede cambiar y repetir', async () => {
   groups.joinGroup.mockRejectedValueOnce(new GroupError('nameTaken', 'P0001'))
   await userEvent.click(await button('Unirme'))
   expect(await screen.findByRole('alert')).toHaveTextContent('Ya hay alguien con ese nombre')
+  expect(screen.getByText(/pide a un admin tu enlace personal/)).toBeVisible()
   expect(await button('Unirme')).toBeEnabled()
 })

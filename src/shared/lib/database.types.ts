@@ -82,6 +82,39 @@ export type Database = {
         }
         Relationships: []
       }
+      player_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          player_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          player_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          player_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'player_invites_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: true
+            referencedRelation: 'players'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       players: {
         Row: {
           created_at: string
@@ -89,6 +122,8 @@ export type Database = {
           group_id: string
           id: string
           is_active: boolean
+          photo_path: string | null
+          preferred_position: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -98,6 +133,8 @@ export type Database = {
           group_id: string
           id?: string
           is_active?: boolean
+          photo_path?: string | null
+          preferred_position?: string | null
           user_id?: string | null
         }
         Update: {
@@ -106,6 +143,8 @@ export type Database = {
           group_id?: string
           id?: string
           is_active?: boolean
+          photo_path?: string | null
+          preferred_position?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -123,6 +162,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_guest: {
+        Args: { member_name: string; member_position: string; target_group: string }
+        Returns: string
+      }
+      claim_player: { Args: { invite_token: string }; Returns: string }
+      clear_player_photo: { Args: { target_player: string }; Returns: string }
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
       join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
       preview_invite: {
@@ -133,12 +178,28 @@ export type Database = {
           status: string
         }[]
       }
+      preview_player_invite: {
+        Args: { invite_token: string }
+        Returns: {
+          group_name: string
+          own_photo: string
+          player_name: string
+          player_position: string
+          replaces: boolean
+        }[]
+      }
       readmit_member: { Args: { target_player: string }; Returns: undefined }
       remove_member: { Args: { target_player: string }; Returns: undefined }
       rename_group: { Args: { new_name: string; target_group: string }; Returns: undefined }
       renew_invite: { Args: { target_group: string }; Returns: string }
+      renew_player_invite: { Args: { target_player: string }; Returns: string }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
+      set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }
+      update_player: {
+        Args: { new_name: string; new_position: string; target_player: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

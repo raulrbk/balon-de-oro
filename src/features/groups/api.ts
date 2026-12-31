@@ -1,4 +1,6 @@
 import type { AppClient } from '../../shared/lib/supabase'
+import { deletePhotoFile, removePhoto, savePhoto } from '../roster/photos'
+import type { Position } from '../roster/positions'
 import { toGroupError } from './problems'
 
 export interface GroupSummary {
@@ -13,6 +15,9 @@ export interface Member {
   name: string
   isAdmin: boolean
   isActive: boolean
+  position: Position | null
+  /** Ruta en el almacén privado. Para verla hace falta un enlace que caduca */
+  photoPath: string | null
 }
 
 export interface Group extends GroupSummary {
@@ -31,6 +36,19 @@ export interface InvitePreview {
   groupId: string | null
 }
 
+export interface PlayerInvitePreview {
+  groupName: string
+  playerName: string
+  position: Position | null
+  /** Ya tienes otra ficha en ese grupo y se cambiaría por esta */
+  replaces: boolean
+  /** La foto de esa otra ficha, que sobrará */
+  ownPhoto: string | null
+}
+
+/** Cuánto duran los enlaces de las fotos */
+const PHOTO_LINK_SECONDS = 60 * 60
+
 /** Todo lo que las pantallas pueden pedir sobre grupos. Si algo falla, lanza un `GroupError` */
 export interface GroupsApi {
   listGroups: () => Promise<GroupSummary[]>
@@ -48,6 +66,19 @@ export interface GroupsApi {
   setAdmin: (memberId: string, isAdmin: boolean) => Promise<void>
   removeMember: (memberId: string) => Promise<void>
   readmitMember: (memberId: string) => Promise<void>
+  updatePlayer: (memberId: string, name: string, position: Position | null) => Promise<void>
+  /** Devuelve la ficha nueva */
+  addGuest: (groupId: string, name: string, position: Position | null) => Promise<string>
+  /** El enlace personal vivo de un invitado. Solo para admins */
+  getPlayerInvite: (memberId: string) => Promise<Invite | null>
+  renewPlayerInvite: (memberId: string) => Promise<void>
+  previewPlayerInvite: (token: string) => Promise<PlayerInvitePreview>
+  /** Te quedas con la ficha. Devuelve el grupo */
+  claimPlayer: (token: string, ownPhoto: string | null) => Promise<string>
+  savePhoto: (groupId: string, memberId: string, photo: Blob) => Promise<void>
+  removePhoto: (memberId: string) => Promise<void>
+  /** Enlaces para ver las fotos, por su ruta. Duran una hora */
+  photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
 
 interface Result<T> {
@@ -61,6 +92,11 @@ async function unwrap<T>(request: PromiseLike<Result<T>>): Promise<NonNullable<T
   return data!
 }
 
+function toLiveInvite(row: { token: string; expires_at: string } | null): Invite | null {
+  if (!row || new Date(row.expires_at) <= new Date()) return null
+  return { token: row.token, expiresAt: row.expires_at }
+}
+
 const IS_UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export function createGroupsApi(client: AppClient): GroupsApi {
@@ -72,7 +108,10 @@ export function createGroupsApi(client: AppClient): GroupsApi {
       if (!IS_UUID.test(id)) return null
       const { data, error } = await client
         .from('groups')
-        .select('id, name, players (id, user_id, display_name, is_active), group_admins (user_id)')
+        .select(
+          `id, name, group_admins (user_id),
+          players (id, user_id, display_name, is_active, preferred_position, photo_path)`,
+        )
         .eq('id', id)
         .maybeSingle()
       if (error) throw toGroupError(error)
@@ -89,6 +128,8 @@ export function createGroupsApi(client: AppClient): GroupsApi {
             name: player.display_name,
             isAdmin: player.user_id !== null && admins.has(player.user_id),
             isActive: player.is_active,
+            position: player.preferred_position as Position | null,
+            photoPath: player.photo_path,
           }))
           .sort((a, b) => a.name.localeCompare(b.name, 'es')),
       }
@@ -104,8 +145,7 @@ export function createGroupsApi(client: AppClient): GroupsApi {
         .eq('group_id', groupId)
         .maybeSingle()
       if (error) throw toGroupError(error)
-      if (!data || new Date(data.expires_at) <= new Date()) return null
-      return { token: data.token, expiresAt: data.expires_at }
+      return toLiveInvite(data)
     },
 
     renewInvite: async (groupId) => {
@@ -142,6 +182,72 @@ export function createGroupsApi(client: AppClient): GroupsApi {
 
     readmitMember: async (memberId) => {
       await unwrap(client.rpc('readmit_member', { target_player: memberId }))
+    },
+
+    // Los tipos generados no saben que la posición admite null en la base de datos
+    updatePlayer: async (memberId, name, position) => {
+      await unwrap(
+        client.rpc('update_player', {
+          target_player: memberId,
+          new_name: name,
+          new_position: position as string,
+        }),
+      )
+    },
+
+    addGuest: (groupId, name, position) =>
+      unwrap(
+        client.rpc('add_guest', {
+          target_group: groupId,
+          member_name: name,
+          member_position: position as string,
+        }),
+      ),
+
+    getPlayerInvite: async (memberId) => {
+      const { data, error } = await client
+        .from('player_invites')
+        .select('token, expires_at')
+        .eq('player_id', memberId)
+        .maybeSingle()
+      if (error) throw toGroupError(error)
+      return toLiveInvite(data)
+    },
+
+    renewPlayerInvite: async (memberId) => {
+      await unwrap(client.rpc('renew_player_invite', { target_player: memberId }))
+    },
+
+    previewPlayerInvite: async (token) => {
+      const row = await unwrap(
+        client.rpc('preview_player_invite', { invite_token: token }).single(),
+      )
+      return {
+        groupName: row.group_name,
+        playerName: row.player_name,
+        position: row.player_position as Position | null,
+        replaces: row.replaces,
+        ownPhoto: row.own_photo,
+      }
+    },
+
+    claimPlayer: async (token, ownPhoto) => {
+      const groupId = await unwrap(client.rpc('claim_player', { invite_token: token }))
+      if (ownPhoto) await deletePhotoFile(client, ownPhoto)
+      return groupId
+    },
+
+    savePhoto: (groupId, memberId, photo) => savePhoto(client, groupId, memberId, photo),
+    removePhoto: (memberId) => removePhoto(client, memberId),
+
+    photoLinks: async (paths) => {
+      const { data, error } = await client.storage
+        .from('fotos')
+        .createSignedUrls(paths, PHOTO_LINK_SECONDS)
+      if (error) throw toGroupError({ code: '', message: error.message })
+      return Object.fromEntries(
+        data.flatMap(({ path, signedUrl }) => (path && signedUrl ? [[path, signedUrl]] : [])),
+      )
     },
   }
 }

@@ -1,6 +1,8 @@
+import type { Tables } from '../../shared/lib/database.types'
 import type { AppClient } from '../../shared/lib/supabase'
 import { deletePhotoFile, removePhoto, savePhoto } from '../roster/photos'
 import type { Position } from '../roster/positions'
+import type { Season, SeasonValues } from '../seasons/season'
 import { toGroupError } from './problems'
 
 export interface GroupSummary {
@@ -22,6 +24,8 @@ export interface Member {
 
 export interface Group extends GroupSummary {
   members: Member[]
+  /** De la más nueva a la más antigua */
+  seasons: Season[]
 }
 
 export interface Invite {
@@ -77,6 +81,13 @@ export interface GroupsApi {
   claimPlayer: (token: string, ownPhoto: string | null) => Promise<string>
   savePhoto: (groupId: string, memberId: string, photo: Blob) => Promise<void>
   removePhoto: (memberId: string) => Promise<void>
+  /** Abre una temporada, con los puntos de la anterior */
+  startSeason: (groupId: string, name: string) => Promise<void>
+  /** Solo si está abierta. Los puntos cuentan también para lo ya jugado */
+  updateSeason: (seasonId: string, values: SeasonValues) => Promise<void>
+  closeSeason: (seasonId: string) => Promise<void>
+  /** Solo la última, y si no hay otra abierta */
+  reopenSeason: (seasonId: string) => Promise<void>
   /** Enlaces para ver las fotos, por su ruta. Duran una hora */
   photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
@@ -97,6 +108,26 @@ function toLiveInvite(row: { token: string; expires_at: string } | null): Invite
   return { token: row.token, expiresAt: row.expires_at }
 }
 
+function toSeason(row: Tables<'seasons'>): Season {
+  return {
+    id: row.id,
+    name: row.name,
+    startedAt: row.started_at,
+    closedAt: row.closed_at,
+    points: {
+      win: row.pts_win,
+      draw: row.pts_draw,
+      goal: row.pts_goal,
+      assist: row.pts_assist,
+      cleanSheet: row.pts_clean_sheet,
+      mvp: row.pts_mvp,
+      ownGoal: row.pts_own_goal,
+    },
+    minAttendance: row.min_attendance,
+    votingHours: row.voting_hours,
+  }
+}
+
 const IS_UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export function createGroupsApi(client: AppClient): GroupsApi {
@@ -110,7 +141,8 @@ export function createGroupsApi(client: AppClient): GroupsApi {
         .from('groups')
         .select(
           `id, name, group_admins (user_id),
-          players (id, user_id, display_name, is_active, preferred_position, photo_path)`,
+          players (id, user_id, display_name, is_active, preferred_position, photo_path),
+          seasons (*)`,
         )
         .eq('id', id)
         .maybeSingle()
@@ -132,6 +164,7 @@ export function createGroupsApi(client: AppClient): GroupsApi {
             photoPath: player.photo_path,
           }))
           .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+        seasons: data.seasons.map(toSeason).sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
       }
     },
 
@@ -235,6 +268,36 @@ export function createGroupsApi(client: AppClient): GroupsApi {
       const groupId = await unwrap(client.rpc('claim_player', { invite_token: token }))
       if (ownPhoto) await deletePhotoFile(client, ownPhoto)
       return groupId
+    },
+
+    startSeason: async (groupId, name) => {
+      await unwrap(client.rpc('start_season', { target_group: groupId, season_name: name }))
+    },
+
+    updateSeason: async (seasonId, { name, points, minAttendance, votingHours }) => {
+      await unwrap(
+        client.rpc('update_season', {
+          target_season: seasonId,
+          new_name: name,
+          win: points.win,
+          draw: points.draw,
+          goal: points.goal,
+          assist: points.assist,
+          own_goal: points.ownGoal,
+          clean_sheet: points.cleanSheet,
+          mvp: points.mvp,
+          attendance: minAttendance,
+          hours: votingHours,
+        }),
+      )
+    },
+
+    closeSeason: async (seasonId) => {
+      await unwrap(client.rpc('close_season', { target_season: seasonId }))
+    },
+
+    reopenSeason: async (seasonId) => {
+      await unwrap(client.rpc('reopen_season', { target_season: seasonId }))
     },
 
     savePhoto: (groupId, memberId, photo) => savePhoto(client, groupId, memberId, photo),

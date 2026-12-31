@@ -1,4 +1,5 @@
 import { ButtonLink, Page } from '../../shared/ui/controls'
+import SeasonSummary from '../seasons/SeasonSummary'
 import AccountFooter from './AccountFooter'
 import { useOpenGroup } from './groupContext'
 import InvitePanel from './InvitePanel'
@@ -11,6 +12,7 @@ export default function GroupPage() {
   return (
     <Page>
       <h1 className="text-4xl break-words">{group.name}</h1>
+      <SeasonSummary group={group} isAdmin={me?.isAdmin ?? false} />
       {me && <ProfileReminder groupId={group.id} me={me} />}
       {me?.isAdmin && <InvitePanel group={group} />}
       <Squad group={group} me={me} />

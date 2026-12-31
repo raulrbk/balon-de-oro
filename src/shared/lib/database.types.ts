@@ -157,6 +157,66 @@ export type Database = {
           },
         ]
       }
+      seasons: {
+        Row: {
+          closed_at: string | null
+          group_id: string
+          id: string
+          min_attendance: number
+          name: string
+          pts_assist: number
+          pts_clean_sheet: number
+          pts_draw: number
+          pts_goal: number
+          pts_mvp: number
+          pts_own_goal: number
+          pts_win: number
+          started_at: string
+          voting_hours: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          group_id: string
+          id?: string
+          min_attendance?: number
+          name: string
+          pts_assist?: number
+          pts_clean_sheet?: number
+          pts_draw?: number
+          pts_goal?: number
+          pts_mvp?: number
+          pts_own_goal?: number
+          pts_win?: number
+          started_at?: string
+          voting_hours?: number
+        }
+        Update: {
+          closed_at?: string | null
+          group_id?: string
+          id?: string
+          min_attendance?: number
+          name?: string
+          pts_assist?: number
+          pts_clean_sheet?: number
+          pts_draw?: number
+          pts_goal?: number
+          pts_mvp?: number
+          pts_own_goal?: number
+          pts_win?: number
+          started_at?: string
+          voting_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'seasons_group_id_fkey'
+            columns: ['group_id']
+            isOneToOne: false
+            referencedRelation: 'groups'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -168,6 +228,7 @@ export type Database = {
       }
       claim_player: { Args: { invite_token: string }; Returns: string }
       clear_player_photo: { Args: { target_player: string }; Returns: string }
+      close_season: { Args: { target_season: string }; Returns: undefined }
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
       join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
       preview_invite: {
@@ -193,11 +254,29 @@ export type Database = {
       rename_group: { Args: { new_name: string; target_group: string }; Returns: undefined }
       renew_invite: { Args: { target_group: string }; Returns: string }
       renew_player_invite: { Args: { target_player: string }; Returns: string }
+      reopen_season: { Args: { target_season: string }; Returns: undefined }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
       set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }
+      start_season: { Args: { season_name: string; target_group: string }; Returns: string }
       update_player: {
         Args: { new_name: string; new_position: string; target_player: string }
+        Returns: undefined
+      }
+      update_season: {
+        Args: {
+          assist: number
+          attendance: number
+          clean_sheet: number
+          draw: number
+          goal: number
+          hours: number
+          mvp: number
+          new_name: string
+          own_goal: number
+          target_season: string
+          win: number
+        }
         Returns: undefined
       }
     }

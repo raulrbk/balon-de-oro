@@ -12,6 +12,11 @@ const DATABASE_KEYS = {
   last_admin: 'lastAdmin',
   not_a_member: 'notAMember',
   cannot_remove_self: 'cannotRemoveSelf',
+  season_open: 'seasonOpen',
+  season_name_taken: 'seasonNameTaken',
+  season_closed: 'seasonClosed',
+  season_not_last: 'seasonNotLast',
+  season_values_invalid: 'unknown',
 } as const
 
 /**
@@ -22,7 +27,11 @@ const DATABASE_KEYS = {
 const NO_SESSION_CODES = ['42501', 'PGRST301', 'PGRST303']
 
 export type GroupProblem =
-  (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS] | 'noSession' | 'offline' | 'unknown'
+  | (typeof DATABASE_KEYS)[keyof typeof DATABASE_KEYS]
+  | 'seasonNameInvalid'
+  | 'noSession'
+  | 'offline'
+  | 'unknown'
 
 /** Cada mensaje dice qué ha pasado y qué hacer */
 export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
@@ -36,6 +45,11 @@ export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
   lastAdmin: 'Eres el único admin. Nombra antes a otro admin.',
   notAMember: 'Esta persona ya no está en el grupo. Readmítela primero.',
   cannotRemoveSelf: 'No puedes expulsarte a ti mismo.',
+  seasonOpen: 'Otro admin ya ha empezado una temporada.',
+  seasonClosed: 'Otro admin ya ha cerrado esta temporada.',
+  seasonNotLast: 'Ya ha empezado otra temporada, así que esta no se puede reabrir.',
+  seasonNameTaken: 'Ya hubo una temporada con ese nombre en el grupo. Elige otro.',
+  seasonNameInvalid: 'Escribe un nombre para la temporada.',
   notAllowed: 'No tienes permiso para hacer esto. Pídeselo a un admin del grupo.',
   noSession: 'No hemos podido comprobar tu sesión. Comprueba tu red y prueba otra vez.',
   offline: 'No hay conexión. Comprueba tu red y prueba otra vez.',

@@ -228,6 +228,7 @@ export type Database = {
       }
       claim_player: { Args: { invite_token: string }; Returns: string }
       clear_player_photo: { Args: { target_player: string }; Returns: string }
+      close_season: { Args: { target_season: string }; Returns: undefined }
       create_group: { Args: { group_name: string; member_name: string }; Returns: string }
       join_group: { Args: { invite_token: string; member_name: string }; Returns: string }
       preview_invite: {
@@ -253,6 +254,7 @@ export type Database = {
       rename_group: { Args: { new_name: string; target_group: string }; Returns: undefined }
       renew_invite: { Args: { target_group: string }; Returns: string }
       renew_player_invite: { Args: { target_player: string }; Returns: string }
+      reopen_season: { Args: { target_season: string }; Returns: undefined }
       revoke_invite: { Args: { target_group: string }; Returns: undefined }
       set_group_admin: { Args: { make_admin: boolean; target_player: string }; Returns: undefined }
       set_player_photo: { Args: { photo: string; target_player: string }; Returns: string }

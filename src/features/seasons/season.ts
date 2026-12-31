@@ -36,7 +36,7 @@ export const POINT_TEXTS: { key: keyof Points; name: string; who: string }[] = [
     name: 'Portería a cero',
     who: 'El portero. Si el portero rota, todo el equipo',
   },
-  { key: 'mvp', name: 'MVP', who: 'Quien gana la votación, también si hay empate' },
+  { key: 'mvp', name: 'MVP', who: 'Quien gana la votación. Si empatan, todos' },
   { key: 'ownGoal', name: 'Gol en propia', who: 'Quien lo marca' },
 ]
 
@@ -52,7 +52,7 @@ export const exampleText = ({ win, goal, assist }: Points) =>
 export const minimumText = (percent: number) =>
   percent === 0
     ? 'Para optar al premio basta con jugar un partido.'
-    : `Para optar al premio hay que jugar al menos el ${percent} % de los partidos.`
+    : `Para optar al premio hay que jugar al menos el ${percent}\u00a0% de los partidos.`
 
 export const votingText = (hours: number) =>
   `Hay ${hours} ${hours === 1 ? 'hora' : 'horas'} para votar al MVP después de cada partido.`

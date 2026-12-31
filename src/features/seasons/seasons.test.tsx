@@ -45,7 +45,7 @@ test('cualquiera ve cómo se puntúa en un toque', async () => {
     .closest('div')!
   expect(within(goal).getByRole('definition')).toHaveTextContent('2')
   expect(screen.getByText('Ganas, marcas 2 goles y das 1 asistencia: 8 puntos.')).toBeVisible()
-  expect(screen.getByText(/al menos el 50 % de los partidos/)).toBeVisible()
+  expect(screen.getByText(/al menos el 50\s% de los partidos/)).toBeVisible()
   expect(screen.getByText(/48 horas para votar al MVP/)).toBeVisible()
 })
 
@@ -121,4 +121,60 @@ test('si otro admin la cierra mientras tanto, lo dice', async () => {
   await click('button', 'Guardar')
   expect(await screen.findByText('Ahora no hay ninguna temporada abierta.')).toBeVisible()
   expect(screen.getByRole('alert')).toHaveTextContent('Otro admin ya ha cerrado')
+})
+
+const closed = { ...season2027, closedAt: '2027-12-20T20:00:00Z' }
+
+test('cerrar la temporada pide confirmación', async () => {
+  const { groups } = renderApp('/g/g1/temporada', signedIn, fakeGroups([adminSeason]))
+  await click('button', 'Cerrar la temporada')
+  expect(screen.getByText(/ya no se podrán cambiar/)).toBeVisible()
+  expect(groups.closeSeason).not.toHaveBeenCalled()
+  await click('button', 'Sí, cerrar')
+  expect(groups.closeSeason).toHaveBeenCalledWith('s1')
+})
+
+test('un miembro ve las anteriores con sus puntos, pero no las toca', async () => {
+  renderApp('/g/g1', signedIn, fakeGroups([{ ...jueves, seasons: [closed] }]))
+  await click('link', 'Ver las anteriores')
+  await userEvent.click(await screen.findByText('Temporada 2027'))
+  expect(screen.getByText('Del 10 de enero de 2027 al 20 de diciembre de 2027')).toBeVisible()
+  expect(screen.getByText('Portería a cero')).toBeVisible()
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('un admin reabre solo la última', async () => {
+  const old = { ...closed, id: 's0', name: 'Temporada 2026', startedAt: '2026-01-10T12:00:00Z' }
+  const { groups } = renderApp(
+    '/g/g1/temporada',
+    signedIn,
+    fakeGroups([{ ...asAdmin, seasons: [closed, old] }]),
+  )
+  expect(await screen.findByText('Temporada 2026')).toBeVisible()
+  expect(screen.getAllByRole('button', { name: /Reabrir/ })).toHaveLength(1)
+  await userEvent.click(screen.getByText('Temporada 2027'))
+  await click('button', 'Reabrir Temporada 2027')
+  expect(groups.reopenSeason).toHaveBeenCalledWith('s1')
+})
+
+test('con una abierta no se ofrece reabrir la anterior', async () => {
+  const next = {
+    ...season2027,
+    id: 's2',
+    name: 'Temporada 2028',
+    startedAt: '2028-01-10T12:00:00Z',
+  }
+  renderApp('/g/g1/temporada', signedIn, fakeGroups([{ ...asAdmin, seasons: [next, closed] }]))
+  await userEvent.click(await screen.findByText('Temporada 2027'))
+  expect(screen.queryByRole('button', { name: /Reabrir/ })).not.toBeInTheDocument()
+})
+
+test('la siguiente propone un nombre que no se haya usado', async () => {
+  const year = new Date().getFullYear()
+  const seasons = [{ ...closed, name: `Temporada ${year}` }]
+  renderApp('/g/g1/temporada', signedIn, fakeGroups([{ ...asAdmin, seasons }]))
+  expect(await screen.findByLabelText('Nombre de la temporada')).toHaveValue(
+    `Temporada ${year + 1}`,
+  )
+  expect(screen.getByText(/los puntos de la temporada anterior/)).toBeVisible()
 })

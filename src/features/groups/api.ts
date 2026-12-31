@@ -85,6 +85,9 @@ export interface GroupsApi {
   startSeason: (groupId: string, name: string) => Promise<void>
   /** Solo si está abierta. Los puntos cuentan también para lo ya jugado */
   updateSeason: (seasonId: string, values: SeasonValues) => Promise<void>
+  closeSeason: (seasonId: string) => Promise<void>
+  /** Solo la última, y si no hay otra abierta */
+  reopenSeason: (seasonId: string) => Promise<void>
   /** Enlaces para ver las fotos, por su ruta. Duran una hora */
   photoLinks: (paths: string[]) => Promise<Record<string, string>>
 }
@@ -287,6 +290,14 @@ export function createGroupsApi(client: AppClient): GroupsApi {
           hours: votingHours,
         }),
       )
+    },
+
+    closeSeason: async (seasonId) => {
+      await unwrap(client.rpc('close_season', { target_season: seasonId }))
+    },
+
+    reopenSeason: async (seasonId) => {
+      await unwrap(client.rpc('reopen_season', { target_season: seasonId }))
     },
 
     savePhoto: (groupId, memberId, photo) => savePhoto(client, groupId, memberId, photo),

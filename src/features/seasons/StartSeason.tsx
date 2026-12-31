@@ -1,16 +1,24 @@
 import { useState, type SubmitEvent } from 'react'
 import { Alert, Button, TextField } from '../../shared/ui/controls'
 import { PROBLEM_MESSAGES } from '../groups/problems'
+import type { Season } from './season'
 
 interface Props {
-  /** Sin temporadas anteriores, los puntos son los de partida */
-  isFirst: boolean
+  /** Sin ninguna, los puntos son los de partida */
+  previous: Season[]
   busy: boolean
   onStart: (name: string) => void
 }
 
-export default function StartSeason({ isFirst, busy, onStart }: Props) {
-  const [name, setName] = useState(() => `Temporada ${new Date().getFullYear()}`)
+/** El año en curso. Si ya se usó, el siguiente: en diciembre se cierra una y se empieza otra */
+function suggestedName(previous: Season[]) {
+  const year = new Date().getFullYear()
+  const names = [year, year + 1].map((number) => `Temporada ${number}`)
+  return names.find((name) => previous.every((season) => season.name !== name)) ?? ''
+}
+
+export default function StartSeason({ previous, busy, onStart }: Props) {
+  const [name, setName] = useState(() => suggestedName(previous))
   const [incomplete, setIncomplete] = useState(false)
 
   function submit(event: SubmitEvent) {
@@ -30,7 +38,7 @@ export default function StartSeason({ isFirst, busy, onStart }: Props) {
         problem={incomplete}
       />
       <p>
-        {isFirst
+        {previous.length === 0
           ? 'Empieza con unos puntos que ya funcionan. Después puedes cambiarlos.'
           : 'Empieza con los puntos de la temporada anterior. Después puedes cambiarlos.'}
       </p>

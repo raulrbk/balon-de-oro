@@ -1,6 +1,6 @@
 begin;
 \ir util/fixtures.psql
-select plan(33);
+select plan(49);
 
 -- Un miembro que no es admin no la empieza
 select pg_temp.login('b');
@@ -88,6 +88,42 @@ select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-00000000
 reset role;
 select pg_temp.anonymous();
 select throws_ok($$select public.update_season('aaaaaaaa-0000-0000-0000-000000000001', 'X', 4, 2, 3, 2, -2, 1, 5, 60, 72)$$, '42501', 'permission denied for function update_season', 'sin sesión no se cambia nada');
+
+-- Cerrar y reabrir
+reset role;
+delete from public.seasons;
+insert into public.seasons (id, group_id, name) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000000', 'De A'),
+  ('bbbbbbbb-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000', 'De B');
+select pg_temp.login('c');
+select throws_ok($$select public.close_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'P0001', 'not_admin', 'un miembro no la cierra');
+reset role;
+select pg_temp.login('a');
+select throws_ok($$select public.close_season('bbbbbbbb-0000-0000-0000-000000000001')$$, 'P0001', 'not_admin', 'un admin no cierra la de otro grupo');
+select lives_ok($$select public.close_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'un admin la cierra');
+select results_eq($$select closed_at is not null from public.seasons where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, $$values (true)$$, 'y queda la fecha');
+select throws_ok($$select public.close_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'P0001', 'season_closed', 'no se cierra dos veces');
+reset role;
+select pg_temp.login('c');
+select throws_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'P0001', 'not_admin', 'un miembro no la reabre');
+reset role;
+select pg_temp.login('a');
+select lives_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'un admin reabre la última');
+select results_eq($$select closed_at from public.seasons where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$, $$values (null::timestamptz)$$, 'y vuelve a estar abierta');
+select lives_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'reabrir una abierta no hace nada');
+select throws_ok($$select public.reopen_season('bbbbbbbb-0000-0000-0000-000000000001')$$, 'P0001', 'not_admin', 'un admin no reabre la de otro grupo');
+select public.close_season('aaaaaaaa-0000-0000-0000-000000000001');
+reset role;
+insert into public.seasons (id, group_id, name) values ('aaaaaaaa-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000000', 'Nueva');
+select pg_temp.login('a');
+select throws_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'P0001', 'season_not_last', 'con otra abierta no se reabre');
+select lives_ok($$select public.close_season('aaaaaaaa-0000-0000-0000-000000000002')$$, 'se cierra la nueva');
+select throws_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000001')$$, 'P0001', 'season_not_last', 'solo se reabre la última');
+select lives_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000002')$$, 'que es la nueva');
+reset role;
+select pg_temp.anonymous();
+select throws_ok($$select public.close_season('aaaaaaaa-0000-0000-0000-000000000002')$$, '42501', 'permission denied for function close_season', 'sin sesión no se cierra');
+select throws_ok($$select public.reopen_season('aaaaaaaa-0000-0000-0000-000000000002')$$, '42501', 'permission denied for function reopen_season', 'sin sesión no se reabre');
 
 reset role;
 select * from finish();

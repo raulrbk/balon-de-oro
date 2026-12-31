@@ -15,6 +15,7 @@ const DATABASE_KEYS = {
   season_open: 'seasonOpen',
   season_name_taken: 'seasonNameTaken',
   season_closed: 'seasonClosed',
+  season_not_last: 'seasonNotLast',
   season_values_invalid: 'unknown',
 } as const
 
@@ -46,6 +47,7 @@ export const PROBLEM_MESSAGES: Record<GroupProblem, string> = {
   cannotRemoveSelf: 'No puedes expulsarte a ti mismo.',
   seasonOpen: 'Otro admin ya ha empezado una temporada.',
   seasonClosed: 'Otro admin ya ha cerrado esta temporada.',
+  seasonNotLast: 'Ya ha empezado otra temporada, así que esta no se puede reabrir.',
   seasonNameTaken: 'Ya hubo una temporada con ese nombre en el grupo. Elige otro.',
   seasonNameInvalid: 'Escribe un nombre para la temporada.',
   notAllowed: 'No tienes permiso para hacer esto. Pídeselo a un admin del grupo.',

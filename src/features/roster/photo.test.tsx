@@ -167,3 +167,14 @@ test('se puede volver al encuadre automático', async () => {
   await waitFor(() => expect(render).toHaveBeenLastCalledWith(start, 'full'))
   expect(screen.queryByRole('button', { name: 'Volver a centrarla' })).not.toBeInTheDocument()
 })
+
+test('si falla el recorte al moverla, lo dice y se puede volver a intentar', async () => {
+  render.mockRejectedValueOnce(new Error('sin memoria'))
+  renderApp('/g/g1/fichas/p2', signedIn, fakeGroups([jueves]))
+  await choose()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Muévela un poco')
+  screen.getByRole('group', { name: /Encuadre de la foto/ }).focus()
+  await userEvent.keyboard('{ArrowUp}')
+  await waitFor(async () => expect(await button('Guardar foto')).toBeEnabled())
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})

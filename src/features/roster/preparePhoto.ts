@@ -127,7 +127,8 @@ export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
       start,
       canCut: true,
       faceFound,
-      render: (square, version) => {
+      // `async`: así, si el recorte falla, llega como un error que la pantalla sabe contar
+      render: async (square, version) => {
         if (version === 'full') return renderFull(square)
         const framed = crop(source, square, SIDE)
         const person = cutOut(framed) ?? (wholePerson && crop(wholePerson, square, SIDE))

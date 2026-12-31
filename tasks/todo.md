@@ -18,12 +18,12 @@ explicación de qué se hizo y por qué.
 - **Depende de:** Docker Desktop abierto
 - **Archivos:** `supabase/migrations/`, `supabase/tests/seasons.test.sql`, `supabase/tests/isolation.test.sql`, `src/shared/lib/database.types.ts`
 
-### [ ] T2: Empezarla y ver cómo se puntúa (M)
+### [x] T2: Empezarla y ver cómo se puntúa (M)
 - **Aceptación:**
-  - [ ] Sin temporada, el admin ve "Empezar la temporada", y el resto, que aún no ha empezado.
-  - [ ] Pide solo el nombre, relleno con el año en curso.
-  - [ ] Desde el grupo, un toque lleva a cómo se puntúa, con el mínimo de partidos y la fecha de inicio.
-  - [ ] Un nombre repetido, o que otro admin se haya adelantado, se explica.
+  - [x] Sin temporada, el admin ve "Empezar la temporada", y el resto, que aún no ha empezado.
+  - [x] Pide solo el nombre, relleno con el año en curso.
+  - [x] Desde el grupo, un toque lleva a cómo se puntúa, con el mínimo de partidos y la fecha de inicio.
+  - [x] Un nombre repetido, o que otro admin se haya adelantado, se explica.
 - **Verificar:** tests de los casos y captura a tamaño móvil.
 - **Depende de:** T1
 - **Archivos:** `src/features/seasons/SeasonPage.tsx`, `src/features/seasons/StartSeason.tsx`, `src/features/groups/api.ts`, `src/features/groups/GroupPage.tsx`, `src/features/groups/problems.ts`

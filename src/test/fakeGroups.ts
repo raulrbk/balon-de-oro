@@ -1,10 +1,22 @@
 import { vi } from 'vitest'
 import type { Group, GroupsApi } from '../features/groups/api'
+import type { Season } from '../features/seasons/season'
+
+export const season2027: Season = {
+  id: 's1',
+  name: 'Temporada 2027',
+  startedAt: '2027-01-10T12:00:00Z',
+  closedAt: null,
+  points: { win: 3, draw: 1, goal: 2, assist: 1, cleanSheet: 2, mvp: 3, ownGoal: -1 },
+  minAttendance: 50,
+  votingHours: 48,
+}
 
 /** Un grupo con Ana de admin y Dani de miembro */
 export const jueves: Group = {
   id: 'g1',
   name: 'Los del jueves',
+  seasons: [],
   members: [
     {
       id: 'p1',
@@ -74,6 +86,7 @@ export function fakeGroups(groups: Group[] = []) {
         Object.fromEntries(paths.map((path) => [path, `https://fotos.local/${path}`])),
       ),
     ),
+    startSeason: vi.fn<GroupsApi['startSeason']>(() => Promise.resolve()),
     readmitMember: vi.fn<GroupsApi['readmitMember']>(() => Promise.resolve()),
   } satisfies GroupsApi
 }

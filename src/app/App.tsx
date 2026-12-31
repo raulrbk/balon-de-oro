@@ -16,6 +16,7 @@ import SignInPage from '../features/identity/SignInPage'
 import ClaimPage from '../features/roster/ClaimPage'
 import NewGuestPage from '../features/roster/NewGuestPage'
 import PlayerPage from '../features/roster/PlayerPage'
+import SeasonPage from '../features/seasons/SeasonPage'
 import { createQueryClient } from '../shared/lib/queryClient'
 import LoadingScreen from './LoadingScreen'
 import NotFoundPage from './NotFoundPage'
@@ -73,6 +74,7 @@ export default function App({ auth, groups }: { auth: AuthApi; groups: GroupsApi
                 <Route index element={<GroupPage />} />
                 <Route path="fichas/nueva" element={<NewGuestPage />} />
                 <Route path="fichas/:playerId" element={<PlayerPage />} />
+                <Route path="temporada" element={<SeasonPage />} />
                 <Route path="ajustes" element={<SettingsPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />

@@ -34,7 +34,7 @@ T1 Tabla y empezar ─ T2 Empezar y verla ─┬─ T3 Cambiar los puntos ─┐
 
 ### Fase 1: En tu PC
 - [x] T1: Tabla, reglas y empezar una temporada
-- [ ] T2: Empezarla y ver cómo se puntúa
+- [x] T2: Empezarla y ver cómo se puntúa
 - [ ] T3: Cambiar el nombre y los puntos
 - [ ] T4: Cerrar, reabrir y ver las anteriores
 - [ ] T5: E2E

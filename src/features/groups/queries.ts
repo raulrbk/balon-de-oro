@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
 import type { GroupsApi, Member } from './api'
+import { GroupError, type GroupProblem } from './problems'
 
 export const GroupsContext = createContext<GroupsApi | null>(null)
 
@@ -69,11 +70,18 @@ export function usePhotoLinks(members: Member[]): Record<string, string> {
   return data ?? {}
 }
 
+/** Otro admin se ha adelantado: lo que enseña la pantalla ya no vale */
+const OUTDATED: GroupProblem[] = ['seasonOpen']
+
 /** Una escritura que, al terminar, refresca todo lo que se sabe de los grupos */
 export function useGroupAction<Args extends unknown[], T>(action: (...args: Args) => Promise<T>) {
   const queryClient = useQueryClient()
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['groups'] })
   return useMutation({
     mutationFn: (args: Args) => action(...args),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error instanceof GroupError && OUTDATED.includes(error.problem)) return refresh()
+    },
   })
 }
